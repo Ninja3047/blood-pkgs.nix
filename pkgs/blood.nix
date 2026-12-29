@@ -1,52 +1,97 @@
-{ lib, stdenvNoCC, fetchurl, fetchFromGitHub, autoPatchelfHook, makeWrapper,
-  clang, lld, git, name, spec, pin, release, meta }:
+{
+  lib,
+  stdenvNoCC,
+  fetchurl,
+  fetchFromGitHub,
+  patchelf,
+  makeWrapper,
+  clang,
+  lld,
+  git,
+  release,
+  meta,
+}:
 let
   linux = stdenvNoCC.hostPlatform.isLinux;
-  source = fetchFromGitHub {
-    owner = "anomalyco";
-    repo = "blood";
-    inherit (release.source) rev hash;
+  pin = release.systems.${stdenvNoCC.hostPlatform.system};
+  seed = fetchurl {
+    inherit (pin) url;
+    sha256 = pin.hash;
   };
+  toolchain = [
+    clang
+    git
+  ]
+  ++ lib.optional linux lld;
 in
 stdenvNoCC.mkDerivation {
   pname = "blood";
   inherit (release) version;
-  src = fetchurl { inherit (pin) url; sha256 = pin.hash; };
-  nativeBuildInputs = [ makeWrapper ] ++ lib.optionals linux [ autoPatchelfHook clang lld git ];
-  dontUnpack = true;
-  dontBuild = true;
+  src = fetchFromGitHub {
+    owner = "anomalyco";
+    repo = "blood";
+    inherit (release.source) rev hash;
+  };
+
+  nativeBuildInputs = [ makeWrapper ] ++ toolchain ++ lib.optional linux patchelf;
   # The std-store is sealed to the exact compiler binary.
-  # Patching it on Linux requires rebuilding the store before installation.
   dontFixup = true;
-  dontStrip = true;
+  disallowedReferences = [ seed ];
+  buildPhase = ''
+    runHook preBuild
+    export HOME="$TMPDIR/home" BLOOD_CC=${lib.getExe clang}
+    export BLOOD_TOOLCHAIN=local BLOOD_TOOLCHAIN_AUTO=0 BLOOD_CALLS=off
+    export BLOOD_STD_STORE=0 BLOOD_OBJ_CACHE=0 BLOOD_DIRECT_LD=0
+    export BLOOD_CPU=generic BLOOD_JOBS="$NIX_BUILD_CORES"
+    mkdir -p "$HOME" "$TMPDIR/seed" "$TMPDIR/bin"
+    tar -xzf ${seed} -C "$TMPDIR/seed" blood
+    ${lib.optionalString linux ''
+      patchelf --set-interpreter ${clang.bintools.dynamicLinker} \
+        --set-rpath ${clang.libc}/lib "$TMPDIR/seed/blood"
+    ''}
+
+    sh tools/stage-bootstrap-ws.sh "$TMPDIR/bootstrap"
+    (cd "$TMPDIR/bootstrap"
+      "$TMPDIR/seed/blood" --db "$TMPDIR/compiler-db" build blood.drive.main -o "$TMPDIR/bin/blood"
+    )
+    "$TMPDIR/bin/blood" --version | grep -F "blood $version"
+    "$TMPDIR/bin/blood" build --std-store "$TMPDIR/bin/std-store"
+    test -s "$TMPDIR/bin/std-store/sysroot.k2"
+
+    mkdir -p "$TMPDIR/dev/pkg" "$TMPDIR/dev/apps"
+    cp -R std "$TMPDIR/dev/"
+    cp -R pkg/binfmt pkg/tar "$TMPDIR/dev/pkg/"
+    cp -R apps/bdev "$TMPDIR/dev/apps/"
+    (cd "$TMPDIR/dev"
+      echo 'Workspace { members: ["std", "pkg/binfmt", "pkg/tar", "apps/bdev"] }' > workspace.blood
+      "$TMPDIR/bin/blood" --db "$TMPDIR/dev-db" build bdev.main -o "$TMPDIR/bin/blood-dev"
+    )
+    sh tools/stage-compiler-share.sh --stage --root "$PWD" --version "$version" \
+      --bdev "$TMPDIR/bin/blood-dev" --share-out "$TMPDIR/bin/share" \
+      --readme-out "$TMPDIR/bin/README.md"
+    runHook postBuild
+  '';
+
   installPhase = ''
     runHook preInstall
     dest="$out/libexec/blood"
     mkdir -p "$dest" "$out/bin"
-    tar -xzf "$src" -C "$dest"
-    ${lib.optionalString linux ''
-      rm -rf "$dest/std-store"
-      autoPatchelf "$dest/blood" "$dest/blood-dev"
-      mkdir -p "$TMPDIR/blood-home" "$TMPDIR/blood-tmp"
-      cp -R --no-preserve=mode ${source} "$TMPDIR/blood-source"
-      (
-        cd "$TMPDIR/blood-source"
-        HOME="$TMPDIR/blood-home" TMPDIR="$TMPDIR/blood-tmp" \
-          BLOOD_TOOLCHAIN=local BLOOD_STD_STORE=0 BLOOD_OBJ_CACHE=0 \
-          BLOOD_CC=${lib.getExe clang} "$dest/blood" build --std-store "$dest/std-store"
-      )
-    ''}
-    test -s "$dest/std-store/sysroot.k2"
+    cp -R "$TMPDIR/bin/"{blood,blood-dev,std-store,share,README.md} \
+      LICENSE UNICODE-LICENSE.txt THIRD-PARTY-NOTICES.md "$dest"
     for program in blood blood-dev; do
       makeWrapper "$dest/$program" "$out/bin/$program" \
         --set-default BLOOD_TOOLCHAIN local --set-default BLOOD_TOOLCHAIN_AUTO 0 \
-        ${if linux then "--set-default BLOOD_CC ${lib.getExe clang} --prefix PATH : ${lib.makeBinPath [ clang lld git ]}" else "--suffix PATH : /usr/bin:/bin:/usr/sbin:/sbin"}
+        --set-default BLOOD_CC ${lib.getExe clang} --set-default BLOOD_DIRECT_LD 0 \
+        --prefix PATH : ${lib.makeBinPath toolchain}
     done
     runHook postInstall
   '';
   doInstallCheck = true;
   installCheckPhase = ''
-    "$out/bin/blood" --version | grep -F ${lib.escapeShellArg release.version}
+    "$out/bin/blood" --version | grep -F "blood $version"
+    "$out/bin/blood-dev" --version
   '';
-  meta = meta;
+  meta = meta // {
+    sourceProvenance = [ lib.sourceTypes.fromSource ];
+  };
 }

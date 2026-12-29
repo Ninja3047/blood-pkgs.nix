@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refresh pinned Anomaly release artifacts. No dependencies beyond Python and Nix.
+"""Refresh pinned Anomaly source releases and macOS applications. No dependencies beyond Python and Nix.
 
 Only official release services are consulted; no installation scripts are run.
 All supported targets for an app are updated atomically to one release.
@@ -18,6 +18,8 @@ import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import datetime
+from functools import cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -126,12 +128,12 @@ def manifest_pin(spec: dict, manifest: dict, old: dict | None) -> dict:
         check_manifest_url(url, spec["app"], digest)
         systems[system] = {"url": url, "hash": sri(digest)}
     candidate = {"version": version, "sequence": sequence, "systems": systems}
-    if old and old.get("sequence") == sequence and candidate != old:
+    if old and old.get("sequence") == sequence and any(old.get(k) != v for k, v in candidate.items()):
         raise ValueError("release contents changed without a new sequence")
     return candidate
 
 
-def from_manifest(spec: dict, old: dict | None) -> dict:
+def from_manifest(spec: dict, old: dict | None, catalog: dict) -> dict:
     url = f"{RELEASE}/{spec['app']}/{spec['artifact']}/{spec['channel']}.json"
     try:
         manifest = fetch_json(url)
@@ -139,7 +141,16 @@ def from_manifest(spec: dict, old: dict | None) -> dict:
         if error.code == 404 and spec.get("optional") and old is None:
             raise Pending("channel has no published release") from error
         raise
-    return manifest_pin(spec, manifest, old)
+    candidate = manifest_pin(spec, manifest, old)
+    if "repo" not in spec:
+        return candidate
+    if old and candidate["version"] == old["version"] and candidate["systems"] == old["systems"]:
+        return {**old, **candidate}
+    if spec.get("branch"):
+        rev = published_commit(spec, manifest["published_at"])
+    else:
+        rev = tag_commit(spec["repo"], "v" + candidate["version"])
+    return {**candidate, **source_inputs(spec, rev, catalog)}
 
 
 def github_releases(repo: str) -> list[dict]:
@@ -163,14 +174,98 @@ def tag_commit(repo: str, tag: str) -> str:
     raise ValueError("too many annotated Git tag indirections")
 
 
-def source_pin(repo: str, tag: str) -> dict:
-    rev = tag_commit(repo, tag)
+def published_commit(spec: dict, published: str) -> str:
+    # Hex publishes the Blood beta from a workflow on a separate, untagged branch.
+    repo, branch = spec["repo"], spec["branch"]
+    stamp = datetime.fromisoformat(published)
+    runs = fetch_json(
+        f"{GH_API}/repos/{repo}/actions/workflows/release.yml/runs"
+        f"?branch={branch}&status=success&per_page=30"
+    )["workflow_runs"]
+    matches = set()
+    for run in runs:
+        if (run["head_branch"] != branch or run["head_repository"]["full_name"] != repo
+                or run["conclusion"] != "success" or not COMMIT.fullmatch(run["head_sha"])):
+            continue
+        if not datetime.fromisoformat(run["run_started_at"]) <= stamp <= datetime.fromisoformat(run["updated_at"]):
+            continue
+        jobs = fetch_json(f"{GH_API}/repos/{repo}/actions/runs/{int(run['id'])}/jobs?per_page=100")["jobs"]
+        for job in jobs:
+            if (job["name"].startswith("publish (anoma.ly/release)") and job["conclusion"] == "success"
+                    and job["head_sha"] == run["head_sha"]
+                    and datetime.fromisoformat(job["started_at"]) <= stamp <= datetime.fromisoformat(job["completed_at"])):
+                matches.add(job["head_sha"])
+    if len(matches) != 1:
+        raise ValueError("cannot identify a unique Blood release build for this manifest")
+    return matches.pop()
+
+
+@cache
+def source_pin(repo: str, rev: str) -> tuple[dict, Path]:
+    if not COMMIT.fullmatch(rev):
+        raise ValueError(f"expected a full Git revision for {repo}")
     url = f"https://github.com/{repo}/archive/{rev}.tar.gz"
     raw = subprocess.check_output(
         ["nix", "store", "prefetch-file", "--unpack", "--json", url],
         text=True,
     )
-    return {"rev": rev, "hash": sri(json.loads(raw)["hash"])}
+    result = json.loads(raw)
+    return {"rev": rev, "hash": sri(result["hash"])}, Path(result["storePath"])
+
+
+def tool_versions(root: Path, catalog: dict) -> dict:
+    pattern = re.compile(r'^(?:pub |priv )?const VERSION(?:_TRIPLE)?: str = "(\d+\.\d+\.\d+)";?$', re.M)
+    versions = {}
+    for name, spec in catalog.items():
+        if spec["kind"] != "blood-tool":
+            continue
+        directory = root / "apps" / spec.get("app", name)
+        found = {version for path in directory.rglob("*.blood") if not path.name.endswith("_tests.blood")
+                 for version in pattern.findall(path.read_text())}
+        if len(found) != 1:
+            raise ValueError(f"{name}: expected exactly one source version")
+        versions[name] = found.pop()
+    return versions
+
+
+def source_inputs(spec: dict, rev: str, catalog: dict) -> dict:
+    repo = spec["repo"]
+    source, root = source_pin(repo, rev)
+    result = {"source": source}
+    if repo == "anomalyco/bloodshot":
+        commit = (root / "scripts/BLOOD_SHA").read_text().strip()
+        workspace = (root / "workspace.blood").read_text()
+        version = re.search(r'^\s*toolchain: "(\d+\.\d+\.\d+)"', workspace, re.M)
+    elif repo == "anomalyco/hex":
+        script = (root / "scripts/install-toolchain.sh").read_text()
+        version = re.search(r'^BLOOD_VER="(\d+\.\d+\.\d+)"', script, re.M)
+        sdk = re.search(r'^BLOOD_PKG_COMMIT="([a-f0-9]{40})"', script, re.M)
+        transcribe = re.search(r'^TRANSCRIBE_SOURCE_REF="([a-f0-9]{40})"', script, re.M)
+        if not sdk or not transcribe:
+            raise ValueError("missing Hex source dependencies")
+        commit = sdk[1]
+        result["transcribe"] = source_pin("anomalyco/transcribe.cpp", transcribe[1])[0]
+    else:
+        return result
+    if not version or not COMMIT.fullmatch(commit):
+        raise ValueError(f"{repo}: missing Blood toolchain")
+    tag = "v" + version[1]
+    if tag_commit("anomalyco/blood", tag) != commit:
+        raise ValueError(f"{repo}: SDK does not match the Blood compiler tag")
+    release = fetch_json(f"{GH_API}/repos/anomalyco/blood/releases/tags/{tag}")
+    if release["tag_name"] != tag or release["prerelease"] or release["draft"]:
+        raise ValueError(f"{repo}: invalid compiler release")
+    result["compiler"] = {
+        "source": source_pin("anomalyco/blood", commit)[0],
+        **compiler_artifacts(release, compiler_targets(spec, catalog)),
+    }
+    return result
+
+
+def compiler_targets(spec: dict, catalog: dict) -> dict:
+    hosts = catalog["blood"]["systems"]
+    return {system: hosts[system] for system in spec["systems"]
+            if not (system.endswith("-darwin") and "bundle" in spec)}
 
 
 def checksums(assets: dict, repo: str, tag: str) -> dict:
@@ -187,18 +282,12 @@ def checksums(assets: dict, repo: str, tag: str) -> dict:
     return result
 
 
-def from_github(name: str, spec: dict, old: dict | None) -> dict:
-    repo = spec["repo"]
-    releases = github_releases(repo)
-    if not releases:
-        raise ValueError("no matching stable releases")
-    release = releases[0]
+def compiler_artifacts(release: dict, targets: dict) -> dict:
+    repo = "anomalyco/blood"
     tag = release["tag_name"]
     version = checked_version(tag, True)
-    if old and stable_key(version) < stable_key(old["version"]):
-        raise ValueError("GitHub release regressed")
     assets = {a["name"]: a for a in release["assets"] if a["state"] == "uploaded"}
-    names = {system: f"{name}-{version}-{target}.tar.gz" for system, target in spec["systems"].items()}
+    names = {system: f"blood-{version}-{target}.tar.gz" for system, target in targets.items()}
     if not all(filename in assets for filename in names.values()):
         raise ValueError(f"{tag} release assets incomplete")
     sums = checksums(assets, repo, tag) if any(
@@ -215,42 +304,93 @@ def from_github(name: str, spec: dict, old: dict | None) -> dict:
         if digest and published and sri(digest) != published:
             raise ValueError(f"checksum disagreement for {filename}")
         systems[system] = {"url": expected_url, "hash": sri(digest) if digest else sri(published)}
-    result = {"version": version, "systems": systems}
-    if spec["kind"] == "github-blood":
-        result["source"] = old["source"] if old and old["version"] == version and "source" in old else source_pin(repo, tag)
+    return {"version": version, "systems": systems}
+
+
+def from_github(name: str, spec: dict, old: dict | None, catalog: dict) -> dict:
+    repo = spec["repo"]
+    releases = github_releases(repo)
+    if not releases:
+        raise ValueError("no matching stable releases")
+    release = releases[0]
+    tag = release["tag_name"]
+    version = checked_version(tag, True)
+    if old and stable_key(version) < stable_key(old["version"]):
+        raise ValueError("GitHub release regressed")
+    same_release = old and old["version"] == version
+    if spec["kind"] == "github-source":
+        uploaded = {a["name"] for a in release["assets"] if a["state"] == "uploaded"}
+        if any(f"{name}-{version}-{target}.tar.gz" not in uploaded for target in spec["systems"].values()):
+            raise ValueError(f"{tag} release assets incomplete")
+        if same_release:
+            return old
+        return {"version": version, **source_inputs(spec, tag_commit(repo, tag), catalog)}
+    result = compiler_artifacts(release, spec["systems"])
+    if same_release:
+        result.update(source=old["source"], tools=old["tools"])
+    else:
+        source, root = source_pin(repo, tag_commit(repo, tag))
+        result.update(source=source, tools=tool_versions(root, catalog))
     if old and version == old["version"] and result != old:
         raise ValueError(f"GitHub assets changed without a new version: {tag}")
     return result
 
 
+def validate_source(pin: dict) -> None:
+    if not COMMIT.fullmatch(pin["rev"]) or pin["hash"] != sri(pin["hash"]):
+        raise ValueError("invalid source pin")
+
+
+def validate_compiler(pin: dict, targets: dict) -> None:
+    version = checked_version(pin["version"], stable=True)
+    validate_source(pin["source"])
+    if not targets or pin["systems"].keys() != targets.keys():
+        raise ValueError("compiler pin targets differ from catalog")
+    for system, target in targets.items():
+        asset = pin["systems"][system]
+        filename = f"blood-{version}-{target}.tar.gz"
+        prefix = "https://github.com/anomalyco/blood/releases/download"
+        if asset["url"] not in {f"{prefix}/{tag}/{filename}" for tag in (version, f"v{version}")}:
+            raise ValueError(f"blood/{system}: unexpected GitHub asset URL")
+        if asset["hash"] != sri(asset["hash"]):
+            raise ValueError(f"blood/{system}: expected SRI SHA-256")
+
+
 def validate(catalog: dict, lock: dict) -> None:
-    if lock["schema"] != 1 or set(lock["packages"]) - set(catalog):
+    packages = lock["packages"]
+    tools = {name for name, spec in catalog.items() if spec["kind"] == "blood-tool"}
+    if lock["schema"] != 2 or set(packages) - (set(catalog) - tools):
         raise ValueError("unknown pins or schema")
-    required = {name for name, spec in catalog.items() if not spec.get("optional")}
-    if missing := required - lock["packages"].keys():
+    required = {name for name, spec in catalog.items() if not spec.get("optional")} - tools
+    if missing := required - packages.keys():
         raise ValueError(f"missing required packages: {', '.join(sorted(missing))}")
-    for name, item in lock["packages"].items():
+    if packages["blood"]["tools"].keys() != tools:
+        raise ValueError("Blood tools differ from catalog")
+    for version in packages["blood"]["tools"].values():
+        checked_version(version, stable=True)
+    for name, item in packages.items():
         spec = catalog[name]
-        version = checked_version(item["version"], spec.get("channel") == "stable" or spec["kind"].startswith("github"))
+        if name == "blood":
+            validate_compiler(item, spec["systems"])
+            continue
+        checked_version(item["version"], spec.get("channel") == "stable" or spec["kind"] == "github-source")
+        if spec.get("repo"):
+            validate_source(item["source"])
+        if name in ("blood-hex", "bloodshot"):
+            validate_compiler(item["compiler"], compiler_targets(spec, catalog))
+        if name == "blood-hex":
+            validate_source(item["transcribe"])
+        if spec["kind"] == "github-source":
+            continue
         if not item["systems"] or item["systems"].keys() != spec["systems"].keys():
             raise ValueError(f"{name}: pin targets differ from catalog")
-        if "sequence" in item and (type(item["sequence"]) is not int or item["sequence"] < 1):
+        if type(item.get("sequence")) is not int or item["sequence"] < 1:
             raise ValueError(f"{name}: invalid sequence")
         for system, pin in item["systems"].items():
             if pin["hash"] != sri(pin["hash"]):
                 raise ValueError(f"{name}/{system}: expected SRI SHA-256")
-            if spec["kind"] == "manifest":
-                digest = base64.b64decode(pin["hash"][7:]).hex()
-                check_manifest_url(pin["url"], spec["app"], digest)
-            else:
-                filename = f"{name}-{version}-{spec['systems'][system]}.tar.gz"
-                prefix = f"https://github.com/{spec['repo']}/releases/download"
-                if pin["url"] not in {f"{prefix}/{tag}/{filename}" for tag in (version, f"v{version}")}:
-                    raise ValueError(f"{name}/{system}: unexpected GitHub asset URL")
-        if spec["kind"] == "github-blood":
-            if not COMMIT.fullmatch(item["source"]["rev"]):
-                raise ValueError("invalid Blood source revision")
-            sri(item["source"]["hash"])
+            digest = base64.b64decode(pin["hash"][7:]).hex()
+            check_manifest_url(pin["url"], spec["app"], digest)
 
 
 def write_atomic(path: Path, data: dict) -> None:
@@ -281,11 +421,12 @@ def main() -> int:
         p.error(f"unknown package(s): {', '.join(sorted(unknown))}")
     failed = False
     changed = False
-    for name in requested:
+    releases = dict.fromkeys("blood" if catalog[name]["kind"] == "blood-tool" else name for name in requested)
+    for name in releases:
         spec = catalog[name]
         old = lock["packages"].get(name)
         try:
-            candidate = from_manifest(spec, old) if spec["kind"] == "manifest" else from_github(name, spec, old)
+            candidate = from_manifest(spec, old, catalog) if spec["kind"] == "manifest" else from_github(name, spec, old, catalog)
             if candidate != old:
                 lock["packages"][name] = candidate
                 changed = True

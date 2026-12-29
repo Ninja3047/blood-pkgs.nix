@@ -3,7 +3,9 @@
 
   nixConfig = {
     extra-substituters = [ "https://blood-pkgs.cachix.org" ];
-    extra-trusted-public-keys = [ "blood-pkgs.cachix.org-1:zCOFgnAGhKNqID4jkOXBGlmc71lxBjZ2oX8RgPP3sf0=" ];
+    extra-trusted-public-keys = [
+      "blood-pkgs.cachix.org-1:zCOFgnAGhKNqID4jkOXBGlmc71lxBjZ2oX8RgPP3sf0="
+    ];
   };
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
@@ -86,8 +88,10 @@
         system:
         let
           pkgs = pkgsFor.${system};
+          pinned = lib.filterAttrs (name: pkg: name != "hex" && pkg ? compiler) tools.${system};
         in
         tools.${system}
+        // lib.mapAttrs' (name: pkg: lib.nameValuePair "${name}-compiler" pkg.compiler) pinned
         // {
           updater =
             pkgs.runCommand "blood-updater-checks"

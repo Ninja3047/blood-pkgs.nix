@@ -1,38 +1,81 @@
-{ pkgs, catalog, pins }:
+{
+  pkgs,
+  catalog,
+  pins,
+}:
 let
   inherit (pkgs) lib;
   system = pkgs.stdenv.hostPlatform.system;
-  available = lib.filterAttrs (name: spec:
-    builtins.hasAttr system spec.systems &&
-    builtins.hasAttr name pins &&
-    builtins.hasAttr system pins.${name}.systems
+  compiler =
+    release:
+    pkgs.callPackage ./blood.nix {
+      inherit release;
+      meta = {
+        inherit (catalog.blood) description homepage;
+        license = lib.licenses.mit;
+        platforms = builtins.attrNames release.systems;
+        mainProgram = "blood";
+      };
+    };
+  available = lib.filterAttrs (
+    name: spec:
+    if spec.kind == "blood-tool" then
+      pins.blood.tools ? ${name}
+    else
+      builtins.hasAttr system spec.systems && builtins.hasAttr name pins
   ) catalog;
-  packages = lib.mapAttrs (name: spec:
+  packages = lib.mapAttrs (
+    name: spec:
     let
-      release = pins.${name};
-      pin = release.systems.${system};
+      isTool = spec.kind == "blood-tool";
+      isBundle = pkgs.stdenv.hostPlatform.isDarwin && spec ? bundle;
+      release = if isTool then { version = pins.blood.tools.${name}; } else pins.${name};
       meta = {
         inherit (spec) description homepage;
         license = lib.licenses.mit;
-        platforms = builtins.attrNames release.systems;
+        platforms = builtins.attrNames (if isTool then catalog.blood.systems else spec.systems);
         mainProgram = if name == "blood-hex" then "hex" else name;
-        sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
+        sourceProvenance = [
+          (if isBundle then lib.sourceTypes.binaryNativeCode else lib.sourceTypes.fromSource)
+        ];
       };
-      args = { inherit name spec pin release meta; };
+      args = {
+        inherit
+          name
+          spec
+          release
+          meta
+          ;
+      };
     in
-      if name == "blood" then pkgs.callPackage ./blood.nix args
-      else if spec.recipe == "hex" then
-        if pkgs.stdenv.hostPlatform.isDarwin then pkgs.callPackage ./bundle.nix (args // {
-          bundle = "Hex.app";
-          programs = { hex = "Contents/MacOS/blood-hex"; blood-hex = "Contents/MacOS/blood-hex"; };
-        }) else pkgs.callPackage ./hex-linux.nix args
-      else if pkgs.stdenv.hostPlatform.isDarwin && spec ? bundle then
-        pkgs.callPackage ./bundle.nix (args // { inherit (spec) bundle programs; })
-      else if spec.recipe == "appimage" then pkgs.callPackage ./appimage.nix args
-      else pkgs.callPackage ./cli.nix (args // {
-        tools = lib.optionals (name == "blood-tools") (map (n: packages.${n}) [
-          "bawk" "bdu" "bfd" "bgrep" "bjq"
-        ]);
-      })
+    if name == "blood" then
+      compiler release
+    else if isBundle then
+      pkgs.callPackage ./bundle.nix args
+    else if isTool then
+      pkgs.callPackage ./blood-tool.nix (
+        args
+        // {
+          inherit (packages) blood;
+          tools = lib.optionals (name == "blood-tools") (
+            map (n: packages.${n}) [
+              "bawk"
+              "bdu"
+              "bfd"
+              "bgrep"
+              "bjq"
+            ]
+          );
+        }
+      )
+    else
+      import ./source.nix (
+        args
+        // {
+          inherit pkgs;
+          blood = if release ? compiler then compiler release.compiler else packages.blood;
+        }
+      )
   ) available;
-in packages // lib.optionalAttrs (packages ? blood-hex) { hex = packages.blood-hex; }
+in
+packages // lib.optionalAttrs (packages ? blood-hex) { hex = packages.blood-hex; }

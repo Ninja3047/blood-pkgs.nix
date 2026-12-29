@@ -27,7 +27,7 @@ jobs:
       matrix:
         runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -49,7 +49,10 @@ jobs:
           extra-conf: |
             extra-substituters = https://blood-pkgs.cachix.org
             extra-trusted-public-keys = blood-pkgs.cachix.org-1:zCOFgnAGhKNqID4jkOXBGlmc71lxBjZ2oX8RgPP3sf0=
-      - run: nix flake check --no-update-lock-file --keep-going --print-build-logs --show-trace
+      - name: Build and check packages
+        run: |
+          nix flake check --no-update-lock-file --keep-going --print-build-logs --show-trace \
+            --max-jobs ${{ runner.os == 'macOS' && 1 || 2 }} --cores 2
       - name: Run the default app and test a project in the development shell
         run: |
           nix run --no-update-lock-file . -- --version
@@ -67,9 +70,9 @@ jobs:
           cli=$(nix build --no-update-lock-file --no-link --print-out-paths --inputs-from . nixpkgs#cachix)
           echo "cli=$cli/bin/cachix" >> "$GITHUB_OUTPUT"
           system=$(nix eval --impure --raw --expr builtins.currentSystem)
-          nix eval --no-update-lock-file --json ".#packages.$system" --apply '
+          nix eval --no-update-lock-file --json ".#checks.$system" --apply '
             ps: builtins.map (p: p.outPath)
-              (builtins.filter (p: p.meta.license.redistributable) (builtins.attrValues ps))
+              (builtins.filter (p: p.meta.license.redistributable or false) (builtins.attrValues ps))
           ' | jq -er 'unique[]' > "$RUNNER_TEMP/packages"
       - name: Upload checked packages
         if: steps.cache.outputs.cli

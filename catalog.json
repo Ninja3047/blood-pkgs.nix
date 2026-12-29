@@ -15,13 +15,19 @@
     "app": "hex",
     "artifact": "desktop",
     "channel": "beta",
-    "recipe": "hex",
     "description": "Hex 4 local dictation, rewritten in Blood",
     "homepage": "https://anoma.ly/hex/blood/",
     "systems": {
       "aarch64-darwin": "macos-arm64",
       "x86_64-linux": "linux-x64-deb",
       "aarch64-linux": "linux-arm64-deb"
+    },
+    "repo": "anomalyco/hex",
+    "branch": "blood",
+    "bundle": "Hex.app",
+    "programs": {
+      "hex": "Contents/MacOS/blood-hex",
+      "blood-hex": "Contents/MacOS/blood-hex"
     }
   },
   "spaceman": {
@@ -29,7 +35,6 @@
     "app": "spaceman",
     "artifact": "desktop",
     "channel": "beta",
-    "recipe": "bundle",
     "bundle": "Spaceman.app",
     "programs": {
       "spaceman": "Contents/MacOS/spaceman"
@@ -46,7 +51,6 @@
     "app": "switchblade",
     "artifact": "desktop",
     "channel": "stable",
-    "recipe": "appimage",
     "bundle": "Switchblade.app",
     "programs": {
       "switchblade": "Contents/MacOS/switchblade"
@@ -56,168 +60,68 @@
     "systems": {
       "aarch64-darwin": "macos-arm64",
       "x86_64-linux": "linux-x64-appimage"
-    }
+    },
+    "repo": "anomalyco/switchblade"
   },
   "bawk": {
-    "kind": "manifest",
-    "app": "bawk",
-    "artifact": "cli",
-    "channel": "stable",
-    "recipe": "cli",
+    "kind": "blood-tool",
+    "app": "bawk2",
     "description": "Fast POSIX awk written in safe Blood",
-    "homepage": "https://blood-lang.org/",
-    "systems": {
-      "aarch64-darwin": "macos-arm64",
-      "aarch64-linux": "linux-arm64",
-      "x86_64-linux": "linux-x64-baseline"
-    }
+    "homepage": "https://github.com/anomalyco/blood/tree/dev/apps/bawk2"
   },
   "bdu": {
-    "kind": "manifest",
-    "app": "bdu",
-    "artifact": "cli",
-    "channel": "stable",
-    "recipe": "cli",
+    "kind": "blood-tool",
     "description": "Fast disk usage analyzer with streaming TUI written in safe Blood",
-    "homepage": "https://blood-lang.org/",
-    "systems": {
-      "aarch64-darwin": "macos-arm64",
-      "aarch64-linux": "linux-arm64",
-      "x86_64-linux": "linux-x64-baseline"
-    }
+    "homepage": "https://github.com/anomalyco/blood/tree/dev/apps/bdu"
   },
   "bfd": {
-    "kind": "manifest",
-    "app": "bfd",
-    "artifact": "cli",
-    "channel": "stable",
-    "recipe": "cli",
+    "kind": "blood-tool",
     "description": "Drop-in parallel fd file finder written in safe Blood",
-    "homepage": "https://blood-lang.org/",
-    "systems": {
-      "aarch64-darwin": "macos-arm64",
-      "aarch64-linux": "linux-arm64",
-      "x86_64-linux": "linux-x64-baseline"
-    }
+    "homepage": "https://github.com/anomalyco/blood/tree/dev/apps/bfd"
   },
   "bgrep": {
-    "kind": "manifest",
-    "app": "bgrep",
-    "artifact": "cli",
-    "channel": "stable",
-    "recipe": "cli",
+    "kind": "blood-tool",
     "description": "Drop-in ripgrep replacement written in safe Blood",
-    "homepage": "https://blood-lang.org/",
-    "systems": {
-      "aarch64-darwin": "macos-arm64",
-      "aarch64-linux": "linux-arm64",
-      "x86_64-linux": "linux-x64-baseline"
-    }
+    "homepage": "https://github.com/anomalyco/blood/tree/dev/apps/bgrep"
   },
   "bjq": {
-    "kind": "manifest",
-    "app": "bjq",
-    "artifact": "cli",
-    "channel": "stable",
-    "recipe": "cli",
+    "kind": "blood-tool",
     "description": "Streaming jq-compatible JSON processor written in safe Blood",
-    "homepage": "https://blood-lang.org/",
-    "systems": {
-      "aarch64-darwin": "macos-arm64",
-      "aarch64-linux": "linux-arm64",
-      "x86_64-linux": "linux-x64-baseline"
-    }
+    "homepage": "https://github.com/anomalyco/blood/tree/dev/apps/bjq"
   },
   "bcsv": {
-    "kind": "manifest",
-    "app": "bcsv",
-    "artifact": "cli",
-    "channel": "stable",
-    "recipe": "cli",
+    "kind": "blood-tool",
     "description": "CSV and TSV tool to count, select, filter and rewrite tables, in safe Blood",
-    "homepage": "https://blood-lang.org/",
-    "systems": {
-      "aarch64-darwin": "macos-arm64",
-      "aarch64-linux": "linux-arm64",
-      "x86_64-linux": "linux-x64-baseline"
-    }
+    "homepage": "https://github.com/anomalyco/blood/tree/dev/apps/bcsv"
   },
   "bdiff": {
-    "kind": "manifest",
-    "app": "bdiff",
-    "artifact": "cli",
-    "channel": "stable",
-    "recipe": "cli",
+    "kind": "blood-tool",
     "description": "Drop-in diff that writes and applies unified patches, in safe Blood",
-    "homepage": "https://blood-lang.org/",
-    "systems": {
-      "aarch64-darwin": "macos-arm64",
-      "aarch64-linux": "linux-arm64",
-      "x86_64-linux": "linux-x64-baseline"
-    }
+    "homepage": "https://github.com/anomalyco/blood/tree/dev/apps/bdiff"
   },
   "btoml": {
-    "kind": "manifest",
-    "app": "btoml",
-    "artifact": "cli",
-    "channel": "stable",
-    "recipe": "cli",
+    "kind": "blood-tool",
     "description": "TOML to JSON converter, checker and dotted-path query written in safe Blood",
-    "homepage": "https://blood-lang.org/",
-    "systems": {
-      "aarch64-darwin": "macos-arm64",
-      "aarch64-linux": "linux-arm64",
-      "x86_64-linux": "linux-x64-baseline"
-    }
+    "homepage": "https://github.com/anomalyco/blood/tree/dev/apps/btoml"
   },
   "bsort": {
-    "kind": "manifest",
-    "app": "bsort",
-    "artifact": "cli",
-    "channel": "stable",
-    "recipe": "cli",
+    "kind": "blood-tool",
     "description": "Drop-in POSIX and GNU sort written in safe Blood",
-    "homepage": "https://blood-lang.org/",
-    "systems": {
-      "aarch64-darwin": "macos-arm64",
-      "aarch64-linux": "linux-arm64",
-      "x86_64-linux": "linux-x64-baseline"
-    }
+    "homepage": "https://github.com/anomalyco/blood/tree/dev/apps/bsort"
   },
   "bpm": {
-    "kind": "manifest",
-    "app": "bpm",
-    "artifact": "cli",
-    "channel": "stable",
-    "recipe": "cli",
+    "kind": "blood-tool",
     "description": "Process list you can sort, filter, move through and signal, written in Blood",
-    "homepage": "https://blood-lang.org/",
-    "systems": {
-      "aarch64-darwin": "macos-arm64",
-      "aarch64-linux": "linux-arm64",
-      "x86_64-linux": "linux-x64-baseline"
-    }
+    "homepage": "https://github.com/anomalyco/blood/tree/dev/apps/bpm"
   },
   "blood-tools": {
-    "kind": "manifest",
-    "app": "blood-tools",
-    "artifact": "cli",
-    "channel": "stable",
-    "recipe": "cli",
+    "kind": "blood-tool",
     "description": "Switch everyday Unix tools to their Blood drop-ins with PATH shims",
-    "homepage": "https://blood-lang.org/",
-    "systems": {
-      "aarch64-darwin": "macos-arm64",
-      "aarch64-linux": "linux-arm64",
-      "x86_64-linux": "linux-x64-baseline"
-    }
+    "homepage": "https://github.com/anomalyco/blood/tree/dev/apps/blood-tools"
   },
   "bloodshot": {
-    "kind": "manifest",
-    "app": "bloodshot",
-    "artifact": "cli",
-    "channel": "stable",
-    "recipe": "bloodshot",
+    "kind": "github-source",
+    "repo": "anomalyco/bloodshot",
     "description": "Code-first GPU motion graphics and film studio",
     "homepage": "https://github.com/anomalyco/bloodshot",
     "systems": {

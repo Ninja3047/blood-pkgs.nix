@@ -1,131 +1,5 @@
 {
   "packages": {
-    "bawk": {
-      "sequence": 9,
-      "systems": {
-        "aarch64-darwin": {
-          "hash": "sha256-1HgR1BxIElYW/eUoyw+cwRcqtHtL4MltaFEq+gq1gOw=",
-          "url": "https://anoma.ly/release/bawk/files/d47811d41c48125616fde528cb0f9cc1172ab47b4be0c96d68512afa0ab580ec/bawk-0.1.3-macos-arm64.tar.gz"
-        },
-        "aarch64-linux": {
-          "hash": "sha256-sg312yPGVtZAnp6rfLmrPbgJ+kIv76/hMYAacltmjXM=",
-          "url": "https://anoma.ly/release/bawk/files/b20df5db23c656d6409e9eab7cb9ab3db809fa422fefafe131801a725b668d73/bawk-0.1.3-linux-arm64.tar.gz"
-        },
-        "x86_64-linux": {
-          "hash": "sha256-hvDxRfYLieUuHQlm3w0EOeXFycvCyeKtVsY1HYZdiz4=",
-          "url": "https://anoma.ly/release/bawk/files/86f0f145f60b89e52e1d0966df0d0439e5c5c9cbc2c9e2ad56c6351d865d8b3e/bawk-0.1.3-linux-x64-baseline.tar.gz"
-        }
-      },
-      "version": "0.1.3"
-    },
-    "bcsv": {
-      "sequence": 13,
-      "systems": {
-        "aarch64-darwin": {
-          "hash": "sha256-OAsUzZxb2xbFPKZWRRZ1O9l//TqY0m7cvDT0b9FGdug=",
-          "url": "https://anoma.ly/release/bcsv/files/380b14cd9c5bdb16c53ca6564516753bd97ffd3a98d26edcbc34f46fd14676e8/bcsv-0.1.3-macos-arm64.tar.gz"
-        },
-        "aarch64-linux": {
-          "hash": "sha256-wqjQSGxhAvPGKTr2mBA2nZ4KZ4PH8Mb5mHi+ADfLw2o=",
-          "url": "https://anoma.ly/release/bcsv/files/c2a8d0486c6102f3c6293af69810369d9e0a6783c7f0c6f99878be0037cbc36a/bcsv-0.1.3-linux-arm64.tar.gz"
-        },
-        "x86_64-linux": {
-          "hash": "sha256-NHaSP98IEda3vdv0yzb7vTnDL6PtOe3nvzfteYXb9yI=",
-          "url": "https://anoma.ly/release/bcsv/files/3476923fdf0811d6b7bddbf4cb36fbbd39c32fa3ed39ede7bf37ed7985dbf722/bcsv-0.1.3-linux-x64-baseline.tar.gz"
-        }
-      },
-      "version": "0.1.3"
-    },
-    "bdiff": {
-      "sequence": 13,
-      "systems": {
-        "aarch64-darwin": {
-          "hash": "sha256-fEUPe8+qYRSzSnOXYPjbkZaH5hYkMmOhdcodPK35I+4=",
-          "url": "https://anoma.ly/release/bdiff/files/7c450f7bcfaa6114b34a739760f8db919687e616243263a175ca1d3cadf923ee/bdiff-0.2.3-macos-arm64.tar.gz"
-        },
-        "aarch64-linux": {
-          "hash": "sha256-xyQp8T14JlOfW0KFl8GOtK0Bk/WkvG5JF11B6w4qulM=",
-          "url": "https://anoma.ly/release/bdiff/files/c72429f13d7826539f5b428597c18eb4ad0193f5a4bc6e49175d41eb0e2aba53/bdiff-0.2.3-linux-arm64.tar.gz"
-        },
-        "x86_64-linux": {
-          "hash": "sha256-azG+zeskv74B4H2ysX5QvVHB6KGou8+tfpEr8uQegP4=",
-          "url": "https://anoma.ly/release/bdiff/files/6b31becdeb24bfbe01e07db2b17e50bd51c1e8a1a8bbcfad7e912bf2e41e80fe/bdiff-0.2.3-linux-x64-baseline.tar.gz"
-        }
-      },
-      "version": "0.2.3"
-    },
-    "bdu": {
-      "sequence": 9,
-      "systems": {
-        "aarch64-darwin": {
-          "hash": "sha256-ZoI4LPAM2+T4c7QOCyWKDIn4VyhJghjlIivKhyt/BZQ=",
-          "url": "https://anoma.ly/release/bdu/files/6682382cf00cdbe4f873b40e0b258a0c89f85728498218e5222bca872b7f0594/bdu-0.1.3-macos-arm64.tar.gz"
-        },
-        "aarch64-linux": {
-          "hash": "sha256-0L5UTV7lL5wjKwIiFXdOyDxgMJQUangDej95Pxd1RkI=",
-          "url": "https://anoma.ly/release/bdu/files/d0be544d5ee52f9c232b022215774ec83c603094146a78037a3f793f17754642/bdu-0.1.3-linux-arm64.tar.gz"
-        },
-        "x86_64-linux": {
-          "hash": "sha256-4bhQDAEcv6yiX/RZ0ZXKgBz6oAnXtreX6LDIRDOJ44s=",
-          "url": "https://anoma.ly/release/bdu/files/e1b8500c011cbfaca25ff459d195ca801cfaa009d7b6b797e8b0c8443389e38b/bdu-0.1.3-linux-x64-baseline.tar.gz"
-        }
-      },
-      "version": "0.1.3"
-    },
-    "bfd": {
-      "sequence": 9,
-      "systems": {
-        "aarch64-darwin": {
-          "hash": "sha256-+acBU6yTvSrXGuaL/4MBF/vXjGLgpky2l5AkWfK9Wsc=",
-          "url": "https://anoma.ly/release/bfd/files/f9a70153ac93bd2ad71ae68bff830117fbd78c62e0a64cb697902459f2bd5ac7/bfd-0.1.5-macos-arm64.tar.gz"
-        },
-        "aarch64-linux": {
-          "hash": "sha256-mRRvPA30j52rmOs+uRbYCgl7TRIaKv0hlvzNZMAiBA0=",
-          "url": "https://anoma.ly/release/bfd/files/99146f3c0df48f9dab98eb3eb916d80a097b4d121a2afd2196fccd64c022040d/bfd-0.1.5-linux-arm64.tar.gz"
-        },
-        "x86_64-linux": {
-          "hash": "sha256-9TrI9p4guu4imPdzMc8fE7pcqv+yeLNzLE0SIVW/x7s=",
-          "url": "https://anoma.ly/release/bfd/files/f53ac8f69e20baee2298f77331cf1f13ba5caaffb278b3732c4d122155bfc7bb/bfd-0.1.5-linux-x64-baseline.tar.gz"
-        }
-      },
-      "version": "0.1.5"
-    },
-    "bgrep": {
-      "sequence": 9,
-      "systems": {
-        "aarch64-darwin": {
-          "hash": "sha256-3uaI0CdPNxB6rJbq/F83y6ffLbrACqBuEbxoXFGMN9E=",
-          "url": "https://anoma.ly/release/bgrep/files/dee688d0274f37107aac96eafc5f37cba7df2dbac00aa06e11bc685c518c37d1/bgrep-0.1.9-macos-arm64.tar.gz"
-        },
-        "aarch64-linux": {
-          "hash": "sha256-7ScF3SePy/An6C3phgwKJZNfugWGyrtQTd8kDS+VvqQ=",
-          "url": "https://anoma.ly/release/bgrep/files/ed2705dd278fcbf027e82de9860c0a25935fba0586cabb504ddf240d2f95bea4/bgrep-0.1.9-linux-arm64.tar.gz"
-        },
-        "x86_64-linux": {
-          "hash": "sha256-WXjKsge8JUmGLMd7bK0149ZRUjOIlLBUvtu8CPUvSAI=",
-          "url": "https://anoma.ly/release/bgrep/files/5978cab207bc2549862cc77b6cad35e3d65152338894b054bedbbc08f52f4802/bgrep-0.1.9-linux-x64-baseline.tar.gz"
-        }
-      },
-      "version": "0.1.9"
-    },
-    "bjq": {
-      "sequence": 6,
-      "systems": {
-        "aarch64-darwin": {
-          "hash": "sha256-6pUoGDxT5LtgunbdnrJS3EWOdf2yoF7ubtJ6N5S9lOE=",
-          "url": "https://anoma.ly/release/bjq/files/ea9528183c53e4bb60ba76dd9eb252dc458e75fdb2a05eee6ed27a3794bd94e1/bjq-0.1.2-macos-arm64.tar.gz"
-        },
-        "aarch64-linux": {
-          "hash": "sha256-J4ZaKcyTLtv1+LR5HXGQ3pvFsHgdvXuZxteVpY9FHKU=",
-          "url": "https://anoma.ly/release/bjq/files/27865a29cc932edbf5f8b4791d7190de9bc5b0781dbd7b99c6d795a58f451ca5/bjq-0.1.2-linux-arm64.tar.gz"
-        },
-        "x86_64-linux": {
-          "hash": "sha256-INbXHIzuq/JQ27SlCO9+/W9jFaxCCZ/qcfTILB8ONeg=",
-          "url": "https://anoma.ly/release/bjq/files/20d6d71c8ceeabf250dbb4a508ef7efd6f6315ac42099fea71f4c82c1f0e35e8/bjq-0.1.2-linux-x64-baseline.tar.gz"
-        }
-      },
-      "version": "0.1.2"
-    },
     "blood": {
       "source": {
         "hash": "sha256-HQdj0UvUekbx+k2jWiTTFpbZkV0RNyBfunzKDUxFvcw=",
@@ -145,10 +19,44 @@
           "url": "https://github.com/anomalyco/blood/releases/download/v0.0.26/blood-0.0.26-linux-x86_64.tar.gz"
         }
       },
+      "tools": {
+        "bawk": "0.2.0",
+        "bcsv": "0.1.3",
+        "bdiff": "0.2.3",
+        "bdu": "0.1.3",
+        "bfd": "0.1.5",
+        "bgrep": "0.1.9",
+        "bjq": "0.1.2",
+        "blood-tools": "0.2.1",
+        "bpm": "0.1.3",
+        "bsort": "0.1.1",
+        "btoml": "0.2.0"
+      },
       "version": "0.0.26"
     },
     "blood-hex": {
+      "compiler": {
+        "source": {
+          "hash": "sha256-HQdj0UvUekbx+k2jWiTTFpbZkV0RNyBfunzKDUxFvcw=",
+          "rev": "5e39bf1df33b6f948a10ad29dc8060682bf0233d"
+        },
+        "systems": {
+          "aarch64-linux": {
+            "hash": "sha256-Xft1E8lRuAaqMsr2wr/t79B+UJVxY0Yk9fJwYq0hmHA=",
+            "url": "https://github.com/anomalyco/blood/releases/download/v0.0.26/blood-0.0.26-linux-arm64.tar.gz"
+          },
+          "x86_64-linux": {
+            "hash": "sha256-SNhVlUCDERKuNdVpnbmQ7sUXZWbu6OOsKVBf005iweY=",
+            "url": "https://github.com/anomalyco/blood/releases/download/v0.0.26/blood-0.0.26-linux-x86_64.tar.gz"
+          }
+        },
+        "version": "0.0.26"
+      },
       "sequence": 26,
+      "source": {
+        "hash": "sha256-0q4LDZ2qTIFwe+y0euEgL3Ezh2KuI+44KfB1+vXFHdo=",
+        "rev": "c68a4023611823a83a37927365a7457af18b6174"
+      },
       "systems": {
         "aarch64-darwin": {
           "hash": "sha256-XRDBdcif0cKZZJ8yWG2S1godI4ARAlCU2fxtbSa6JZM=",
@@ -163,96 +71,42 @@
           "url": "https://anoma.ly/release/hex/files/ef9da6521d6aa63b56b7b59a9bf92f332ebc117f6e3747a90b424dffa70235ca/Hex-linux-x64.deb"
         }
       },
+      "transcribe": {
+        "hash": "sha256-ahUtERsA26QyR2MBcxlU5XB2GQI4Bk7/+HAnLqkwCMk=",
+        "rev": "7e3eca579c05792b37a693c322866ef3a4f097a3"
+      },
       "version": "4.0.0-beta.26"
     },
-    "blood-tools": {
-      "sequence": 6,
-      "systems": {
-        "aarch64-darwin": {
-          "hash": "sha256-xw+Q+0urz04jBBeX/MW3Y5jOSKVf6gRBadIRBgaSOFQ=",
-          "url": "https://anoma.ly/release/blood-tools/files/c70f90fb4babcf4e23041797fcc5b76398ce48a55fea044169d2110606923854/blood-tools-0.2.1-macos-arm64.tar.gz"
-        },
-        "aarch64-linux": {
-          "hash": "sha256-fFZX9tNPjVLpTm8lgHdbXy5RoSwz962sAwPNcTDqzdA=",
-          "url": "https://anoma.ly/release/blood-tools/files/7c5657f6d34f8d52e94e6f2580775b5f2e51a12c33f7adac0303cd7130eacdd0/blood-tools-0.2.1-linux-arm64.tar.gz"
-        },
-        "x86_64-linux": {
-          "hash": "sha256-/QCdaCQnV80SDXITSE8kmiPuMa+OLMcEIHJqV7tA+VA=",
-          "url": "https://anoma.ly/release/blood-tools/files/fd009d68242757cd120d7213484f249a23ee31af8e2cc70420726a57bb40f950/blood-tools-0.2.1-linux-x64-baseline.tar.gz"
-        }
-      },
-      "version": "0.2.1"
-    },
     "bloodshot": {
-      "sequence": 7,
-      "systems": {
-        "aarch64-darwin": {
-          "hash": "sha256-512j04C/i0QPE4ANetcUjT0hiCKqUS0DCdQmUMlMlIY=",
-          "url": "https://anoma.ly/release/bloodshot/files/e75da3d380bf8b440f13800d7ad7148d3d218822aa512d0309d42650c94c9486/bloodshot-0.1.1-macos-arm64.tar.gz"
+      "compiler": {
+        "source": {
+          "hash": "sha256-C40fsI6Ntp9S4sW0sI/bCtBG4T1dXuRvnLr0YodxAQE=",
+          "rev": "f3fc22cb0beab5bef698feaf274a7d472deb61af"
         },
-        "x86_64-linux": {
-          "hash": "sha256-geMYtfzYGxUOEy1KmCgBl5kzyrsnyysX1Tf+UEXeyx8=",
-          "url": "https://anoma.ly/release/bloodshot/files/81e318b5fcd81b150e132d4a982801979933cabb27cb2b17d537fe5045decb1f/bloodshot-0.1.1-linux-x64.tar.gz"
-        }
+        "systems": {
+          "aarch64-darwin": {
+            "hash": "sha256-8hGHioWeLCMKlSCSoQsHl5eDr8GNaKsyH06pJ8PjQ1U=",
+            "url": "https://github.com/anomalyco/blood/releases/download/v0.0.23/blood-0.0.23-macos-arm64.tar.gz"
+          },
+          "x86_64-linux": {
+            "hash": "sha256-Irx7SJZgffwNadq5HbVEFrlDZ7gWRud9EgVPaChm7Jo=",
+            "url": "https://github.com/anomalyco/blood/releases/download/v0.0.23/blood-0.0.23-linux-x86_64.tar.gz"
+          }
+        },
+        "version": "0.0.23"
+      },
+      "source": {
+        "hash": "sha256-kEaZ1t0e1G0Hk7ZvgYYtmVfSoXPeXKmD9dZZEpfnPsg=",
+        "rev": "ff7732d4d40683674059ffa9d87e336167136947"
       },
       "version": "0.1.1"
-    },
-    "bpm": {
-      "sequence": 9,
-      "systems": {
-        "aarch64-darwin": {
-          "hash": "sha256-OpODRE4B/6GipqAUyBIdMZHCNvTmluIEQoSpC/gUskg=",
-          "url": "https://anoma.ly/release/bpm/files/3a9383444e01ffa1a2a6a014c8121d3191c236f4e696e2044284a90bf814b248/bpm-0.1.3-macos-arm64.tar.gz"
-        },
-        "aarch64-linux": {
-          "hash": "sha256-sVOk65NxKHJjpMjVb9afwdtETBsq/bamkA0O+BCMU9g=",
-          "url": "https://anoma.ly/release/bpm/files/b153a4eb9371287263a4c8d56fd69fc1db444c1b2afdb6a6900d0ef8108c53d8/bpm-0.1.3-linux-arm64.tar.gz"
-        },
-        "x86_64-linux": {
-          "hash": "sha256-CTTqrDFluerDbX94v64mrbWcWtO2E/divdjbPOGq7O4=",
-          "url": "https://anoma.ly/release/bpm/files/0934eaac3165b9eac36d7f78bfae26adb59c5ad3b613f762bdd8db3ce1aaecee/bpm-0.1.3-linux-x64-baseline.tar.gz"
-        }
-      },
-      "version": "0.1.3"
-    },
-    "bsort": {
-      "sequence": 6,
-      "systems": {
-        "aarch64-darwin": {
-          "hash": "sha256-NDtruA6TTVLfraap52riAR+SJ935WqU77KI64Rrd3AI=",
-          "url": "https://anoma.ly/release/bsort/files/343b6bb80e934d52dfada6a9e76ae2011f9227ddf95aa53beca23ae11adddc02/bsort-0.1.1-macos-arm64.tar.gz"
-        },
-        "aarch64-linux": {
-          "hash": "sha256-WBFftnK3v7dNbp2c9l+XCDNLFUZpEH3pqGRfP2mSrW4=",
-          "url": "https://anoma.ly/release/bsort/files/58115fb672b7bfb74d6e9d9cf65f9708334b154669107de9a8645f3f6992ad6e/bsort-0.1.1-linux-arm64.tar.gz"
-        },
-        "x86_64-linux": {
-          "hash": "sha256-oYDgO15SjKPmArBuKIiu51ojHzFE3uSgupxn+X+5Eu4=",
-          "url": "https://anoma.ly/release/bsort/files/a180e03b5e528ca3e602b06e2888aee75a231f3144dee4a0ba9c67f97fb912ee/bsort-0.1.1-linux-x64-baseline.tar.gz"
-        }
-      },
-      "version": "0.1.1"
-    },
-    "btoml": {
-      "sequence": 6,
-      "systems": {
-        "aarch64-darwin": {
-          "hash": "sha256-vbqYst4iO3MbaE1tyV7uP/WkmicDojUCzJ/SRb17K3E=",
-          "url": "https://anoma.ly/release/btoml/files/bdba98b2de223b731b684d6dc95eee3ff5a49a2703a23502cc9fd245bd7b2b71/btoml-0.2.0-macos-arm64.tar.gz"
-        },
-        "aarch64-linux": {
-          "hash": "sha256-sfGoPhB3vmoCzlB0d9fth04mqW2veZcy1A5Jl9ClGZs=",
-          "url": "https://anoma.ly/release/btoml/files/b1f1a83e1077be6a02ce507477d7ed874e26a96daf799732d40e4997d0a5199b/btoml-0.2.0-linux-arm64.tar.gz"
-        },
-        "x86_64-linux": {
-          "hash": "sha256-2ibDsTtmydS/+flmfxHK0YSJ7nJPUuhwgWC3DZWbVr8=",
-          "url": "https://anoma.ly/release/btoml/files/da26c3b13b66c9d4bff9f9667f11cad18489ee724f52e8708160b70d959b56bf/btoml-0.2.0-linux-x64-baseline.tar.gz"
-        }
-      },
-      "version": "0.2.0"
     },
     "switchblade": {
       "sequence": 15,
+      "source": {
+        "hash": "sha256-8bcI+MiFY9d000eijnp0LhEpbgS4vDvP7QqWUPaiKrg=",
+        "rev": "8f85e6ad6618a763453615b97bc6b0a04fd09fd4"
+      },
       "systems": {
         "aarch64-darwin": {
           "hash": "sha256-jr74MHTWUhL9SMQKHocp9KU42NZ9FkXy0rgFbRiSkg8=",
@@ -266,5 +120,5 @@
       "version": "0.1.10"
     }
   },
-  "schema": 1
+  "schema": 2
 }

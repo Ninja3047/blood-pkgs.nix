@@ -1,6 +1,7 @@
 import copy
 import json
 import sys
+import tempfile
 import unittest
 import urllib.error
 from pathlib import Path
@@ -35,10 +36,10 @@ class UpdateTest(unittest.TestCase):
     def test_missing_package_or_target(self):
         catalog = json.loads((update.ROOT / "catalog.json").read_text())
         lock = json.loads((update.ROOT / "pins.json").read_text())
-        del lock["packages"]["bawk"]["systems"]["aarch64-linux"]
+        del lock["packages"]["blood"]["systems"]["aarch64-linux"]
         with self.assertRaisesRegex(ValueError, "pin targets"):
             update.validate(catalog, lock)
-        del lock["packages"]["bawk"]
+        del lock["packages"]["bloodshot"]
         with self.assertRaisesRegex(ValueError, "missing required packages"):
             update.validate(catalog, lock)
 
@@ -103,7 +104,7 @@ class UpdateTest(unittest.TestCase):
         self.spec["optional"] = True
         missing = urllib.error.HTTPError("https://anoma.ly", 404, "Not Found", None, None)
         with patch.object(update, "fetch_json", side_effect=missing), self.assertRaises(update.Pending):
-            update.from_manifest(self.spec, None)
+            update.from_manifest(self.spec, None, {})
         self.manifest["release"] = None
         with self.assertRaises(update.Pending):
             update.manifest_pin(self.spec, self.manifest, None)
@@ -116,6 +117,97 @@ class UpdateTest(unittest.TestCase):
         with patch.object(update, "fetch_json", return_value=entries):
             self.assertEqual([r["tag_name"] for r in update.github_releases("anomalyco/blood")],
                              ["v1.20.0", "v1.2.3"])
+
+    def test_pinned_sources_and_compilers(self):
+        catalog = json.loads((update.ROOT / "catalog.json").read_text())
+        lock = json.loads((update.ROOT / "pins.json").read_text())
+        for path, value in [
+            (("blood", "source", "rev"), "main"),
+            (("blood-hex", "source", "hash"), "ab" * 32),
+            (("blood-hex", "transcribe", "rev"), "a" * 39),
+            (("bloodshot", "compiler", "source", "rev"), "v1"),
+            (("bloodshot", "compiler", "systems", "x86_64-linux", "url"), "https://example.com/blood"),
+            (("blood", "tools", "bgrep"), "rolling"),
+        ]:
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                invalid = copy.deepcopy(lock)
+                target = invalid["packages"]
+                for key in path[:-1]:
+                    target = target[key]
+                target[path[-1]] = value
+                update.validate(catalog, invalid)
+
+    def test_tool_versions_come_from_the_tagged_source(self):
+        catalog = {"bawk": {"kind": "blood-tool", "app": "bawk2"}}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            app = root / "apps/bawk2"
+            app.mkdir(parents=True)
+            (app / "fixture_tests.blood").write_text('const VERSION: str = "8.0.0"')
+            with self.assertRaisesRegex(ValueError, "exactly one"):
+                update.tool_versions(root, catalog)
+            (app / "main.blood").write_text('pub const VERSION_TRIPLE: str = "1.2.3"')
+            self.assertEqual(update.tool_versions(root, catalog), {"bawk": "1.2.3"})
+            (app / "other.blood").write_text('const VERSION: str = "1.2.4"')
+            with self.assertRaisesRegex(ValueError, "exactly one"):
+                update.tool_versions(root, catalog)
+
+    def test_manifest_reuses_source_only_for_the_same_artifacts(self):
+        spec = {**self.spec, "repo": "anomalyco/example"}
+        old = update.manifest_pin(spec, self.manifest, None)
+        old["source"] = {"rev": "a" * 40, "hash": update.sri("12" * 32)}
+        self.manifest["sequence"] += 1
+        with patch.object(update, "fetch_json", return_value=self.manifest), \
+                patch.object(update, "tag_commit", return_value="b" * 40) as tag, \
+                patch.object(update, "source_inputs", return_value={"source": {"rev": "b" * 40}}):
+            self.assertEqual(update.from_manifest(spec, old, {})["source"], old["source"])
+            tag.assert_not_called()
+            asset = self.manifest["release"]["targets"]["linux-x64"]
+            asset["sha256"] = "cd" * 32
+            asset["url"] = f"/release/example/files/{asset['sha256']}/linux-x64.zip"
+            self.assertEqual(update.from_manifest(spec, old, {})["source"]["rev"], "b" * 40)
+            tag.assert_called_once_with(spec["repo"], "v1.0.0")
+
+    def test_hex_matches_only_a_unique_blood_publication(self):
+        spec = {"repo": "anomalyco/hex", "branch": "blood"}
+        published = "2026-01-01T10:15:00Z"
+        run = {"id": 42, "head_branch": "blood", "head_repository": {"full_name": spec["repo"]},
+               "conclusion": "success", "head_sha": "a" * 40, "run_started_at": "2026-01-01T10:00:00Z",
+               "updated_at": "2026-01-01T10:30:00Z"}
+        job = {"name": "publish (anoma.ly/release)", "head_sha": run["head_sha"],
+               "conclusion": "success", "started_at": "2026-01-01T10:14:00Z",
+               "completed_at": "2026-01-01T10:16:00Z"}
+        with patch.object(update, "fetch_json", side_effect=[{"workflow_runs": [run]}, {"jobs": [job]}]):
+            self.assertEqual(update.published_commit(spec, published), run["head_sha"])
+        for bad_run, bad_job in [
+            ({"head_branch": "main"}, {}),
+            ({"head_repository": {"full_name": "other/hex"}}, {}),
+            ({"conclusion": "failure"}, {}),
+            ({}, {"head_sha": "b" * 40}),
+            ({}, {"name": "build"}),
+            ({}, {"completed_at": "2026-01-01T10:14:59Z"}),
+        ]:
+            responses = [{"workflow_runs": [{**run, **bad_run}]}, {"jobs": [{**job, **bad_job}]}]
+            with self.subTest(run=bad_run, job=bad_job), patch.object(update, "fetch_json", side_effect=responses):
+                with self.assertRaisesRegex(ValueError, "unique"):
+                    update.published_commit(spec, published)
+        second = {**run, "head_sha": "b" * 40, "id": 43}
+        responses = [{"workflow_runs": [run, second]}, {"jobs": [job]},
+                     {"jobs": [{**job, "head_sha": second["head_sha"]}]}]
+        with patch.object(update, "fetch_json", side_effect=responses), self.assertRaisesRegex(ValueError, "unique"):
+            update.published_commit(spec, published)
+
+    def test_source_release_must_cover_every_host(self):
+        catalog = json.loads((update.ROOT / "catalog.json").read_text())
+        spec = catalog["bloodshot"]
+        release = {"tag_name": "v1.0.0", "assets": [
+            {"state": "uploaded", "name": "bloodshot-1.0.0-linux-x64.tar.gz"},
+        ]}
+        with patch.object(update, "github_releases", return_value=[release]):
+            with self.assertRaisesRegex(ValueError, "incomplete"):
+                update.from_github("bloodshot", spec, None, catalog)
+            with self.assertRaisesRegex(ValueError, "regressed"):
+                update.from_github("bloodshot", spec, {"version": "2.0.0"}, catalog)
 
 
 if __name__ == "__main__":
