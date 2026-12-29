@@ -14,6 +14,10 @@ let
       pkgs.cmake
       pkgs.ninja
     ];
+    preConfigure = ''
+      # Keep transcribe's __FILE__ diagnostics independent of the builder's temporary directory.
+      export NIX_CFLAGS_COMPILE="$NIX_CFLAGS_COMPILE -ffile-prefix-map=$PWD=."
+    '';
     cmakeFlags = [
       "-DCMAKE_POSITION_INDEPENDENT_CODE=ON"
       "-DTRANSCRIBE_BUILD_SHARED=OFF"
