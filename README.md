@@ -58,18 +58,21 @@ Update with `nix flake update blood-pkgs`.
 
 | Package | Linux x86-64 | Linux ARM64 | macOS Apple Silicon |
 | --- | :---: | :---: | :---: |
-| `blood` (default) | ✓ | ✓ | ✓ |
-| `hex` / `blood-hex` (Hex 4 beta) | ✓ | ✓ | ✓ |
-| `crypt` | ✓ | ✓ | ✓ |
-| `switchblade`, `bloodshot`, `casket`, `thorn` | ✓ | — | ✓ |
-| `bawk`, `bcsv`, `bdiff`, `bdu`, `bfd` | ✓ | ✓ | ✓ |
-| `bgrep`, `bjq`, `bpm`, `bsort`, `btoml`, `blood-tools` | ✓ | ✓ | ✓ |
-
-Blood requires Xcode Command Line Tools on macOS. Thorn requires macOS 26 or newer.
-
-## Build a macOS app
-
-```sh
-nix build github:Ninja3047/blood-pkgs.nix#hex
-open result/Applications/Hex.app
-```
+| [`blood`](https://github.com/anomalyco/blood) (default) | ✓ | ✓ | ✓ |
+| [`hex`](https://github.com/anomalyco/hex/tree/blood) / [`blood-hex`](https://github.com/anomalyco/hex/tree/blood) (Hex 4 beta) | ✓ | ✓ | ✓ |
+| [`crypt`](https://github.com/anomalyco/crypt) | ✓ | ✓ | ✓ |
+| [`switchblade`](https://github.com/anomalyco/switchblade) | ✓ | — | ✓ |
+| [`bloodshot`](https://github.com/anomalyco/bloodshot) | ✓ | — | ✓ |
+| [`casket`](https://github.com/anomalyco/casket) | ✓ | — | ✓ |
+| [`thorn`](https://github.com/anomalyco/thorn) | ✓ | — | ✓ |
+| [`bawk`](https://github.com/anomalyco/blood/tree/dev/apps/bawk2) | ✓ | ✓ | ✓ |
+| [`bcsv`](https://github.com/anomalyco/blood/tree/dev/apps/bcsv) | ✓ | ✓ | ✓ |
+| [`bdiff`](https://github.com/anomalyco/blood/tree/dev/apps/bdiff) | ✓ | ✓ | ✓ |
+| [`bdu`](https://github.com/anomalyco/blood/tree/dev/apps/bdu) | ✓ | ✓ | ✓ |
+| [`bfd`](https://github.com/anomalyco/blood/tree/dev/apps/bfd) | ✓ | ✓ | ✓ |
+| [`bgrep`](https://github.com/anomalyco/blood/tree/dev/apps/bgrep) | ✓ | ✓ | ✓ |
+| [`bjq`](https://github.com/anomalyco/blood/tree/dev/apps/bjq) | ✓ | ✓ | ✓ |
+| [`blood-tools`](https://github.com/anomalyco/blood/tree/dev/apps/blood-tools) | ✓ | ✓ | ✓ |
+| [`bpm`](https://github.com/anomalyco/blood/tree/dev/apps/bpm) | ✓ | ✓ | ✓ |
+| [`bsort`](https://github.com/anomalyco/blood/tree/dev/apps/bsort) | ✓ | ✓ | ✓ |
+| [`btoml`](https://github.com/anomalyco/blood/tree/dev/apps/btoml) | ✓ | ✓ | ✓ |
