@@ -15,7 +15,12 @@
 let
   linux = stdenvNoCC.hostPlatform.isLinux;
   darwin = stdenvNoCC.hostPlatform.isDarwin;
-  sdkFlag = lib.optionalString darwin " --set-default SDKROOT ${apple-sdk_15.sdkroot}";
+  # Blood targets arm64-apple-macosx15.0. Match the deployment target in Nix's Clang wrapper.
+  darwinFlags = lib.optionalString darwin (
+    " --set-default SDKROOT ${apple-sdk_15.sdkroot}"
+    + " --set MACOSX_DEPLOYMENT_TARGET 15.0"
+    + " --set MACOSX_DEPLOYMENT_TARGET_${clang.suffixSalt} 15.0"
+  );
   pin = release.systems.${stdenvNoCC.hostPlatform.system};
   seed = fetchurl {
     inherit (pin) url;
@@ -86,7 +91,7 @@ stdenvNoCC.mkDerivation {
       makeWrapper "$dest/$program" "$out/bin/$program" \
         --set-default BLOOD_TOOLCHAIN local --set-default BLOOD_TOOLCHAIN_AUTO 0 \
         --set-default BLOOD_CC ${lib.getExe clang} --set-default BLOOD_DIRECT_LD 0 \
-        --prefix PATH : ${lib.makeBinPath toolchain}${sdkFlag}
+        --prefix PATH : ${lib.makeBinPath toolchain}${darwinFlags}
     done
     runHook postInstall
   '';

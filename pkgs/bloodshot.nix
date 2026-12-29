@@ -34,6 +34,7 @@ in
     else
       [
         pkgs.apple-sdk_15
+        pkgs.zlib
         (pkgs.darwinMinVersionHook "15.0")
       ];
   postPatch = ''
