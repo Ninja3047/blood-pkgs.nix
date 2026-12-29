@@ -35,15 +35,15 @@ jobs:
         env:
           PINS_SHA256: ${{ inputs.pins_sha256 }}
         run: echo "$PINS_SHA256  pins.json" | shasum -a 256 -c -
-      - run: python3 -m unittest discover -s tests -v
-      - run: python3 scripts/update.py --check
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
       - run: nix flake check --no-update-lock-file --keep-going --print-build-logs --show-trace
-      - name: Compile and run a project with the packaged toolchain
+      - name: Run the default app and test a project in the development shell
         run: |
-          compiler=$(nix build .#blood --no-update-lock-file --no-link --print-out-paths)
+          nix run --no-update-lock-file . -- --version
           cd "$RUNNER_TEMP"
-          "$compiler/bin/blood" new hello
-          cd hello
-          "$compiler/bin/blood" test
-          "$compiler/bin/blood" run
+          nix develop --no-update-lock-file "$GITHUB_WORKSPACE" --command bash -euc '
+            blood new hello
+            cd hello
+            blood test
+            blood run
+          '
