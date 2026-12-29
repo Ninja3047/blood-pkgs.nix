@@ -10,6 +10,9 @@ on:
       pins_sha256:
         type: string
         required: true
+      lock_sha256:
+        type: string
+        required: true
     secrets:
       CACHIX_AUTH_TOKEN:
         required: true
@@ -22,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-26]
+        runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     steps:
@@ -37,7 +40,10 @@ jobs:
         if: inputs.pins_sha256
         env:
           PINS_SHA256: ${{ inputs.pins_sha256 }}
-        run: echo "$PINS_SHA256  pins.json" | shasum -a 256 -c -
+          LOCK_SHA256: ${{ inputs.lock_sha256 }}
+        run: |
+          echo "$PINS_SHA256  pins.json" | shasum -a 256 -c -
+          echo "$LOCK_SHA256  flake.lock" | shasum -a 256 -c -
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
         with:
           extra-conf: |

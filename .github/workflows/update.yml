@@ -2,7 +2,7 @@ name: Update Blood packages
 
 on:
   schedule:
-    - cron: '17 */6 * * *'
+    - cron: '17 0 * * *'
   workflow_dispatch:
 
 permissions:
@@ -18,26 +18,31 @@ jobs:
     timeout-minutes: 20
     outputs:
       pins_sha256: ${{ steps.update.outputs.pins_sha256 }}
+      lock_sha256: ${{ steps.update.outputs.lock_sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
       - run: nix build --no-update-lock-file --no-link .#checks.x86_64-linux.updater
-      - name: Refresh releases
+      - name: Refresh Nixpkgs and Blood releases
         id: update
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          nix flake update nixpkgs
           nix develop .#maintainer --no-update-lock-file --command python3 -B scripts/update.py --allow-partial
-          if ! git diff --quiet -- pins.json; then
+          if ! git diff --quiet -- pins.json flake.lock; then
             echo "pins_sha256=$(sha256sum pins.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+            echo "lock_sha256=$(sha256sum flake.lock | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.update.outputs.pins_sha256
         with:
           name: candidate-pins
-          path: pins.json
+          path: |
+            pins.json
+            flake.lock
           if-no-files-found: error
           retention-days: 7
           overwrite: true
@@ -48,6 +53,7 @@ jobs:
     uses: ./.github/workflows/check.yml
     with:
       pins_sha256: ${{ needs.discover.outputs.pins_sha256 }}
+      lock_sha256: ${{ needs.discover.outputs.lock_sha256 }}
     secrets:
       CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
@@ -66,8 +72,10 @@ jobs:
       - name: Commit verified pins
         env:
           PINS_SHA256: ${{ needs.discover.outputs.pins_sha256 }}
+          LOCK_SHA256: ${{ needs.discover.outputs.lock_sha256 }}
         run: |
           echo "$PINS_SHA256  pins.json" | sha256sum -c -
+          echo "$LOCK_SHA256  flake.lock" | sha256sum -c -
           git fetch origin "$GITHUB_REF"
           if [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then
             echo "Default branch changed during build. Retry on the next run." >&2
@@ -75,6 +83,6 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- pins.json
-          git commit -m "chore: update Blood release pins" -- pins.json
+          git add -- pins.json flake.lock
+          git commit -m "chore: refresh flake inputs and package pins" -- pins.json flake.lock
           git push origin "HEAD:$GITHUB_REF"
