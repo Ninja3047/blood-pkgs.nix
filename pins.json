@@ -284,18 +284,18 @@
       "version": "0.3.3"
     },
     "switchblade": {
-      "sequence": 12,
+      "sequence": 15,
       "systems": {
         "aarch64-darwin": {
-          "hash": "sha256-Cql7qsyk+vdM0z4n5aXWouc1KKTBgXjAjbeuSMopLZA=",
-          "url": "https://anoma.ly/release/switchblade/files/0aa97baacca4faf74cd33e27e5a5d6a2e73528a4c18178c08db7ae48ca292d90/Switchblade-0.1.9-macos-arm64.zip"
+          "hash": "sha256-jr74MHTWUhL9SMQKHocp9KU42NZ9FkXy0rgFbRiSkg8=",
+          "url": "https://anoma.ly/release/switchblade/files/8ebef83074d65212fd48c40a1e8729f4a538d8d67d1645f2d2b8056d1892920f/Switchblade-0.1.10-macos-arm64.zip"
         },
         "x86_64-linux": {
-          "hash": "sha256-UHRrsLWVMA9aEJbAdgSIdcURCyLbIpQYLj5mAW+zt48=",
-          "url": "https://anoma.ly/release/switchblade/files/50746bb0b595300f5a1096c076048875c5110b22db2294182e3e66016fb3b78f/switchblade-0.1.9-linux-x64.AppImage"
+          "hash": "sha256-PJ0ZfdmEwRfGWXSna2fvnP+sipf6slKWbwjpWbuCiDE=",
+          "url": "https://anoma.ly/release/switchblade/files/3c9d197dd984c117c65974a76b67ef9cffac8a97fab252966f08e959bb828831/switchblade-0.1.10-linux-x64.AppImage"
         }
       },
-      "version": "0.1.9"
+      "version": "0.1.10"
     },
     "thorn": {
       "systems": {
