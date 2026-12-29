@@ -26,19 +26,7 @@
           inherit pkgs catalog;
           pins = lock.packages;
         };
-      pkgsFor = forSystems (
-        system:
-        import nixpkgs {
-          inherit system;
-          config.allowUnfreePredicate =
-            pkg:
-            builtins.elem (lib.getName pkg) [
-              "crypt"
-              "casket"
-              "thorn"
-            ];
-        }
-      );
+      pkgsFor = forSystems (system: import nixpkgs { inherit system; });
       tools = forSystems (system: packageSet pkgsFor.${system});
       packages = forSystems (system: tools.${system} // { default = tools.${system}.blood; });
     in

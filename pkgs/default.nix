@@ -13,7 +13,7 @@ let
       pin = release.systems.${system};
       meta = {
         inherit (spec) description homepage;
-        license = if spec.unfree or false then lib.licenses.unfree else lib.licenses.mit;
+        license = lib.licenses.mit;
         platforms = builtins.attrNames release.systems;
         mainProgram = if name == "blood-hex" then "hex" else name;
         sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];

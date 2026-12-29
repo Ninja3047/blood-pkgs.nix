@@ -50,7 +50,6 @@ in place of `environment.systemPackages`.
 ```
 
 The overlay `blood-pkgs.overlays.default` exposes `pkgs.bloodPkgs`.
-When using the overlay, allow unfree packages for Crypt, Casket, and Thorn.
 
 Update with `nix flake update blood-pkgs`.
 
@@ -69,11 +68,8 @@ nix.settings = {
 | --- | :---: | :---: | :---: |
 | [`blood`](https://github.com/anomalyco/blood) (default) | ✓ | ✓ | ✓ |
 | [`hex`](https://github.com/anomalyco/hex/tree/blood) / [`blood-hex`](https://github.com/anomalyco/hex/tree/blood) (Hex 4 beta) | ✓ | ✓ | ✓ |
-| [`crypt`](https://github.com/anomalyco/crypt) | ✓ | ✓ | ✓ |
 | [`switchblade`](https://github.com/anomalyco/switchblade) | ✓ | — | ✓ |
 | [`bloodshot`](https://github.com/anomalyco/bloodshot) | ✓ | — | ✓ |
-| [`casket`](https://github.com/anomalyco/casket) | ✓ | — | ✓ |
-| [`thorn`](https://github.com/anomalyco/thorn) | ✓ | — | ✓ |
 | [`bawk`](https://github.com/anomalyco/blood/tree/dev/apps/bawk2) | ✓ | ✓ | ✓ |
 | [`bcsv`](https://github.com/anomalyco/blood/tree/dev/apps/bcsv) | ✓ | ✓ | ✓ |
 | [`bdiff`](https://github.com/anomalyco/blood/tree/dev/apps/bdiff) | ✓ | ✓ | ✓ |

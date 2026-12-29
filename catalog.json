@@ -58,26 +58,6 @@
       "x86_64-linux": "linux-x64-appimage"
     }
   },
-  "crypt": {
-    "kind": "manifest",
-    "app": "crypt",
-    "artifact": "desktop",
-    "channel": "stable",
-    "recipe": "appimage",
-    "bundle": "Crypt.app",
-    "programs": {
-      "crypt": "Contents/MacOS/inbox",
-      "inboxctl": "Contents/Helpers/inboxctl"
-    },
-    "unfree": true,
-    "description": "Local-first desktop and browser email client",
-    "homepage": "https://anoma.ly/crypt/",
-    "systems": {
-      "aarch64-darwin": "macos-arm64",
-      "x86_64-linux": "linux-x64-appimage",
-      "aarch64-linux": "linux-arm64-appimage"
-    }
-  },
   "bawk": {
     "kind": "manifest",
     "app": "bawk",
@@ -242,45 +222,6 @@
     "homepage": "https://github.com/anomalyco/bloodshot",
     "systems": {
       "aarch64-darwin": "macos-arm64",
-      "x86_64-linux": "linux-x64"
-    }
-  },
-  "casket": {
-    "kind": "manifest",
-    "app": "casket",
-    "artifact": "cli",
-    "channel": "stable",
-    "recipe": "cli",
-    "description": "Native build isolation for cooperative build processes",
-    "homepage": "https://github.com/anomalyco/casket",
-    "unfree": true,
-    "systems": {
-      "aarch64-darwin": "macos-arm64",
-      "x86_64-linux": "linux-x64"
-    }
-  },
-  "thorn": {
-    "kind": "github-cli",
-    "repo": "anomalyco/thorn",
-    "recipe": "cli",
-    "description": "Package manager and build system with JavaScript recipes",
-    "homepage": "https://github.com/anomalyco/thorn",
-    "systems": {
-      "aarch64-darwin": "macos-arm64",
-      "x86_64-linux": "linux-x64"
-    },
-    "unfree": true
-  },
-  "thermite": {
-    "kind": "manifest",
-    "app": "thermite",
-    "artifact": "cli",
-    "channel": "dev",
-    "recipe": "cli",
-    "description": "Infrastructure as code with the Blood host and a JavaScript/TypeScript DSL",
-    "homepage": "https://github.com/anomalyco/thermite",
-    "optional": true,
-    "systems": {
       "x86_64-linux": "linux-x64"
     }
   }

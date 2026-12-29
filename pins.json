@@ -251,38 +251,6 @@
       },
       "version": "0.2.0"
     },
-    "casket": {
-      "sequence": 4,
-      "systems": {
-        "aarch64-darwin": {
-          "hash": "sha256-LP0IBxIwYhuvo3jtGst2ujq0R+J4sBjSegPBezN2UHo=",
-          "url": "https://anoma.ly/release/casket/files/2cfd08071230621bafa378ed1acb76ba3ab447e278b018d27a03c17b3376507a/casket-0.1.0-macos-arm64.tar.gz"
-        },
-        "x86_64-linux": {
-          "hash": "sha256-5Rbsf8nUZ13o68RSZhGL3tqvOpphZfj1fc9Su0A5cns=",
-          "url": "https://anoma.ly/release/casket/files/e516ec7fc9d4675de8ebc45266118bdedaaf3a9a6165f8f57dcf52bb4039727b/casket-0.1.0-linux-x64.tar.gz"
-        }
-      },
-      "version": "0.1.0"
-    },
-    "crypt": {
-      "sequence": 13,
-      "systems": {
-        "aarch64-darwin": {
-          "hash": "sha256-2C6p4sheDz3PJO05+s/J8ohqpBLPFAiixgkvouOtWVc=",
-          "url": "https://anoma.ly/release/crypt/files/d82ea9e2c85e0f3dcf24ed39facfc9f2886aa412cf1408a2c6092fa2e3ad5957/Crypt-macos-arm64.zip"
-        },
-        "aarch64-linux": {
-          "hash": "sha256-++0RvJELt8x50W/b2x5vagOCYDmxUuoLvs+plTRMESw=",
-          "url": "https://anoma.ly/release/crypt/files/fbed11bc910bb7cc79d16fdbdb1e6f6a03826039b152ea0bbecfa995344c112c/Crypt-linux-arm64.AppImage"
-        },
-        "x86_64-linux": {
-          "hash": "sha256-4H6Odyb1PETHRphF0UdlEsPyG5W8t74/wJ3h+8AJUaY=",
-          "url": "https://anoma.ly/release/crypt/files/e07e8e7726f53c44c7469845d1476512c3f21b95bcb7be3fc09de1fbc00951a6/Crypt-linux-x64.AppImage"
-        }
-      },
-      "version": "0.3.3"
-    },
     "switchblade": {
       "sequence": 15,
       "systems": {
@@ -296,19 +264,6 @@
         }
       },
       "version": "0.1.10"
-    },
-    "thorn": {
-      "systems": {
-        "aarch64-darwin": {
-          "hash": "sha256-3+MnNczfuxE2hnDN6KrMcSYBHlz/0xYkawBzbIXpjnc=",
-          "url": "https://github.com/anomalyco/thorn/releases/download/v0.3.16/thorn-0.3.16-macos-arm64.tar.gz"
-        },
-        "x86_64-linux": {
-          "hash": "sha256-a8W6lpBOQLBGeyfCPG0RkX7g4k8vtNT9MbZuHDrj0vI=",
-          "url": "https://github.com/anomalyco/thorn/releases/download/v0.3.16/thorn-0.3.16-linux-x64.tar.gz"
-        }
-      },
-      "version": "0.3.16"
     }
   },
   "schema": 1

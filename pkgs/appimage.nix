@@ -8,7 +8,6 @@ appimageTools.wrapType2 {
   pname = name;
   inherit version src meta;
   extraPkgs = pkgs: [ pkgs.stdenv.cc.cc.lib ]
-    ++ lib.optional (name == "crypt") pkgs.sqlite
     ++ lib.optional (name == "switchblade") pkgs.libpng;
   extraInstallCommands = ''
     test -x ${contents}/AppRun

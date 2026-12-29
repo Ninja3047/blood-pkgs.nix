@@ -45,7 +45,7 @@ class UpdateTest(unittest.TestCase):
     def test_pins_must_match_their_release_origin(self):
         catalog = json.loads((update.ROOT / "catalog.json").read_text())
         lock = json.loads((update.ROOT / "pins.json").read_text())
-        for name in ("blood", "thorn", "blood-hex"):
+        for name in ("blood", "blood-hex"):
             with self.subTest(name=name):
                 invalid = copy.deepcopy(lock)
                 pin = invalid["packages"][name]["systems"]["x86_64-linux"]
