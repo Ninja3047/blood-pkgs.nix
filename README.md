@@ -54,6 +54,15 @@ When using the overlay, allow unfree packages for Crypt, Casket, and Thorn.
 
 Update with `nix flake update blood-pkgs`.
 
+## Binary cache
+
+```nix
+nix.settings = {
+  extra-substituters = [ "https://blood-pkgs.cachix.org" ];
+  extra-trusted-public-keys = [ "blood-pkgs.cachix.org-1:zCOFgnAGhKNqID4jkOXBGlmc71lxBjZ2oX8RgPP3sf0=" ];
+};
+```
+
 ## Packages
 
 | Package | Linux x86-64 | Linux ARM64 | macOS Apple Silicon |

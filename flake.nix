@@ -1,6 +1,11 @@
 {
   description = "Automatically updated Nix packages for Anomaly's Blood software";
 
+  nixConfig = {
+    extra-substituters = [ "https://blood-pkgs.cachix.org" ];
+    extra-trusted-public-keys = [ "blood-pkgs.cachix.org-1:zCOFgnAGhKNqID4jkOXBGlmc71lxBjZ2oX8RgPP3sf0=" ];
+  };
+
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
   outputs =

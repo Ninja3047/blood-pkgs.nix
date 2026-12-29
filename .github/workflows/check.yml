@@ -10,6 +10,9 @@ on:
       pins_sha256:
         type: string
         required: true
+    secrets:
+      CACHIX_AUTH_TOKEN:
+        required: true
 
 permissions:
   contents: read
@@ -36,6 +39,10 @@ jobs:
           PINS_SHA256: ${{ inputs.pins_sha256 }}
         run: echo "$PINS_SHA256  pins.json" | shasum -a 256 -c -
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+        with:
+          extra-conf: |
+            extra-substituters = https://blood-pkgs.cachix.org
+            extra-trusted-public-keys = blood-pkgs.cachix.org-1:zCOFgnAGhKNqID4jkOXBGlmc71lxBjZ2oX8RgPP3sf0=
       - run: nix flake check --no-update-lock-file --keep-going --print-build-logs --show-trace
       - name: Run the default app and test a project in the development shell
         run: |
@@ -47,3 +54,23 @@ jobs:
             blood test
             blood run
           '
+      - name: Select packages for Cachix
+        id: cache
+        if: github.repository == 'Ninja3047/blood-pkgs.nix' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          cli=$(nix build --no-update-lock-file --no-link --print-out-paths --inputs-from . nixpkgs#cachix)
+          echo "cli=$cli/bin/cachix" >> "$GITHUB_OUTPUT"
+          system=$(nix eval --impure --raw --expr builtins.currentSystem)
+          nix eval --no-update-lock-file --json ".#packages.$system" --apply '
+            ps: builtins.map (p: p.outPath)
+              (builtins.filter (p: p.meta.license.redistributable) (builtins.attrValues ps))
+          ' | jq -er 'unique[]' > "$RUNNER_TEMP/packages"
+      - name: Upload checked packages
+        if: steps.cache.outputs.cli
+        env:
+          CACHIX: ${{ steps.cache.outputs.cli }}
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+        run: xargs "$CACHIX" push -j 4 blood-pkgs < "$RUNNER_TEMP/packages"
+      - name: Verify public cache paths
+        if: steps.cache.outputs.cli
+        run: xargs nix path-info --store https://blood-pkgs.cachix.org --refresh < "$RUNNER_TEMP/packages"

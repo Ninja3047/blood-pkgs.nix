@@ -48,6 +48,8 @@ jobs:
     uses: ./.github/workflows/check.yml
     with:
       pins_sha256: ${{ needs.discover.outputs.pins_sha256 }}
+    secrets:
+      CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
   publish:
     needs: [discover, build]
