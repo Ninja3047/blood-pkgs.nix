@@ -1,0 +1,287 @@
+{
+  "blood": {
+    "kind": "github-blood",
+    "repo": "anomalyco/blood",
+    "description": "Self-hosting Blood compiler and standard library",
+    "homepage": "https://blood-lang.org",
+    "systems": {
+      "aarch64-darwin": "macos-arm64",
+      "x86_64-linux": "linux-x86_64",
+      "aarch64-linux": "linux-arm64"
+    }
+  },
+  "blood-hex": {
+    "kind": "manifest",
+    "app": "hex",
+    "artifact": "desktop",
+    "channel": "beta",
+    "recipe": "hex",
+    "description": "Hex 4 local dictation, rewritten in Blood",
+    "homepage": "https://anoma.ly/hex/blood/",
+    "systems": {
+      "aarch64-darwin": "macos-arm64",
+      "x86_64-linux": "linux-x64-deb",
+      "aarch64-linux": "linux-arm64-deb"
+    }
+  },
+  "spaceman": {
+    "kind": "manifest",
+    "app": "spaceman",
+    "artifact": "desktop",
+    "channel": "beta",
+    "recipe": "bundle",
+    "bundle": "Spaceman.app",
+    "programs": {
+      "spaceman": "Contents/MacOS/spaceman"
+    },
+    "description": "Blood Spaceman window manager (beta)",
+    "homepage": "https://anoma.ly/spaceman/blood/",
+    "optional": true,
+    "systems": {
+      "aarch64-darwin": "macos-arm64"
+    }
+  },
+  "switchblade": {
+    "kind": "manifest",
+    "app": "switchblade",
+    "artifact": "desktop",
+    "channel": "stable",
+    "recipe": "appimage",
+    "bundle": "Switchblade.app",
+    "programs": {
+      "switchblade": "Contents/MacOS/switchblade"
+    },
+    "description": "Native keyboard launcher written in Blood",
+    "homepage": "https://anoma.ly/switchblade/",
+    "systems": {
+      "aarch64-darwin": "macos-arm64",
+      "x86_64-linux": "linux-x64-appimage"
+    }
+  },
+  "crypt": {
+    "kind": "manifest",
+    "app": "crypt",
+    "artifact": "desktop",
+    "channel": "stable",
+    "recipe": "appimage",
+    "bundle": "Crypt.app",
+    "programs": {
+      "crypt": "Contents/MacOS/inbox",
+      "inboxctl": "Contents/Helpers/inboxctl"
+    },
+    "unfree": true,
+    "description": "Local-first desktop and browser email client",
+    "homepage": "https://anoma.ly/crypt/",
+    "systems": {
+      "aarch64-darwin": "macos-arm64",
+      "x86_64-linux": "linux-x64-appimage",
+      "aarch64-linux": "linux-arm64-appimage"
+    }
+  },
+  "bawk": {
+    "kind": "manifest",
+    "app": "bawk",
+    "artifact": "cli",
+    "channel": "stable",
+    "recipe": "cli",
+    "description": "Fast POSIX awk written in safe Blood",
+    "homepage": "https://blood-lang.org/",
+    "systems": {
+      "aarch64-darwin": "macos-arm64",
+      "aarch64-linux": "linux-arm64",
+      "x86_64-linux": "linux-x64-baseline"
+    }
+  },
+  "bdu": {
+    "kind": "manifest",
+    "app": "bdu",
+    "artifact": "cli",
+    "channel": "stable",
+    "recipe": "cli",
+    "description": "Fast disk usage analyzer with streaming TUI written in safe Blood",
+    "homepage": "https://blood-lang.org/",
+    "systems": {
+      "aarch64-darwin": "macos-arm64",
+      "aarch64-linux": "linux-arm64",
+      "x86_64-linux": "linux-x64-baseline"
+    }
+  },
+  "bfd": {
+    "kind": "manifest",
+    "app": "bfd",
+    "artifact": "cli",
+    "channel": "stable",
+    "recipe": "cli",
+    "description": "Drop-in parallel fd file finder written in safe Blood",
+    "homepage": "https://blood-lang.org/",
+    "systems": {
+      "aarch64-darwin": "macos-arm64",
+      "aarch64-linux": "linux-arm64",
+      "x86_64-linux": "linux-x64-baseline"
+    }
+  },
+  "bgrep": {
+    "kind": "manifest",
+    "app": "bgrep",
+    "artifact": "cli",
+    "channel": "stable",
+    "recipe": "cli",
+    "description": "Drop-in ripgrep replacement written in safe Blood",
+    "homepage": "https://blood-lang.org/",
+    "systems": {
+      "aarch64-darwin": "macos-arm64",
+      "aarch64-linux": "linux-arm64",
+      "x86_64-linux": "linux-x64-baseline"
+    }
+  },
+  "bjq": {
+    "kind": "manifest",
+    "app": "bjq",
+    "artifact": "cli",
+    "channel": "stable",
+    "recipe": "cli",
+    "description": "Streaming jq-compatible JSON processor written in safe Blood",
+    "homepage": "https://blood-lang.org/",
+    "systems": {
+      "aarch64-darwin": "macos-arm64",
+      "aarch64-linux": "linux-arm64",
+      "x86_64-linux": "linux-x64-baseline"
+    }
+  },
+  "bcsv": {
+    "kind": "manifest",
+    "app": "bcsv",
+    "artifact": "cli",
+    "channel": "stable",
+    "recipe": "cli",
+    "description": "CSV and TSV tool to count, select, filter and rewrite tables, in safe Blood",
+    "homepage": "https://blood-lang.org/",
+    "systems": {
+      "aarch64-darwin": "macos-arm64",
+      "aarch64-linux": "linux-arm64",
+      "x86_64-linux": "linux-x64-baseline"
+    }
+  },
+  "bdiff": {
+    "kind": "manifest",
+    "app": "bdiff",
+    "artifact": "cli",
+    "channel": "stable",
+    "recipe": "cli",
+    "description": "Drop-in diff that writes and applies unified patches, in safe Blood",
+    "homepage": "https://blood-lang.org/",
+    "systems": {
+      "aarch64-darwin": "macos-arm64",
+      "aarch64-linux": "linux-arm64",
+      "x86_64-linux": "linux-x64-baseline"
+    }
+  },
+  "btoml": {
+    "kind": "manifest",
+    "app": "btoml",
+    "artifact": "cli",
+    "channel": "stable",
+    "recipe": "cli",
+    "description": "TOML to JSON converter, checker and dotted-path query written in safe Blood",
+    "homepage": "https://blood-lang.org/",
+    "systems": {
+      "aarch64-darwin": "macos-arm64",
+      "aarch64-linux": "linux-arm64",
+      "x86_64-linux": "linux-x64-baseline"
+    }
+  },
+  "bsort": {
+    "kind": "manifest",
+    "app": "bsort",
+    "artifact": "cli",
+    "channel": "stable",
+    "recipe": "cli",
+    "description": "Drop-in POSIX and GNU sort written in safe Blood",
+    "homepage": "https://blood-lang.org/",
+    "systems": {
+      "aarch64-darwin": "macos-arm64",
+      "aarch64-linux": "linux-arm64",
+      "x86_64-linux": "linux-x64-baseline"
+    }
+  },
+  "bpm": {
+    "kind": "manifest",
+    "app": "bpm",
+    "artifact": "cli",
+    "channel": "stable",
+    "recipe": "cli",
+    "description": "Process list you can sort, filter, move through and signal, written in Blood",
+    "homepage": "https://blood-lang.org/",
+    "systems": {
+      "aarch64-darwin": "macos-arm64",
+      "aarch64-linux": "linux-arm64",
+      "x86_64-linux": "linux-x64-baseline"
+    }
+  },
+  "blood-tools": {
+    "kind": "manifest",
+    "app": "blood-tools",
+    "artifact": "cli",
+    "channel": "stable",
+    "recipe": "cli",
+    "description": "Switch everyday Unix tools to their Blood drop-ins with PATH shims",
+    "homepage": "https://blood-lang.org/",
+    "systems": {
+      "aarch64-darwin": "macos-arm64",
+      "aarch64-linux": "linux-arm64",
+      "x86_64-linux": "linux-x64-baseline"
+    }
+  },
+  "bloodshot": {
+    "kind": "manifest",
+    "app": "bloodshot",
+    "artifact": "cli",
+    "channel": "stable",
+    "recipe": "bloodshot",
+    "description": "Code-first GPU motion graphics and film studio",
+    "homepage": "https://github.com/anomalyco/bloodshot",
+    "systems": {
+      "aarch64-darwin": "macos-arm64",
+      "x86_64-linux": "linux-x64"
+    }
+  },
+  "casket": {
+    "kind": "manifest",
+    "app": "casket",
+    "artifact": "cli",
+    "channel": "stable",
+    "recipe": "cli",
+    "description": "Native build isolation for cooperative build processes",
+    "homepage": "https://github.com/anomalyco/casket",
+    "unfree": true,
+    "systems": {
+      "aarch64-darwin": "macos-arm64",
+      "x86_64-linux": "linux-x64"
+    }
+  },
+  "thorn": {
+    "kind": "github-cli",
+    "repo": "anomalyco/thorn",
+    "recipe": "cli",
+    "description": "Package manager and build system with JavaScript recipes",
+    "homepage": "https://github.com/anomalyco/thorn",
+    "systems": {
+      "aarch64-darwin": "macos-arm64",
+      "x86_64-linux": "linux-x64"
+    },
+    "unfree": true
+  },
+  "thermite": {
+    "kind": "manifest",
+    "app": "thermite",
+    "artifact": "cli",
+    "channel": "dev",
+    "recipe": "cli",
+    "description": "Infrastructure as code with the Blood host and a JavaScript/TypeScript DSL",
+    "homepage": "https://github.com/anomalyco/thermite",
+    "optional": true,
+    "systems": {
+      "x86_64-linux": "linux-x64"
+    }
+  }
+}
