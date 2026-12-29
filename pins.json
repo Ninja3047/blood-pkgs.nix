@@ -148,22 +148,22 @@
       "version": "0.0.26"
     },
     "blood-hex": {
-      "sequence": 25,
+      "sequence": 26,
       "systems": {
         "aarch64-darwin": {
-          "hash": "sha256-OG0kcolatTwv78nnoZGPp9t6pSVv+yYndnvayDHSm7U=",
-          "url": "https://anoma.ly/release/hex/files/386d2472895ab53c2fefc9e7a1918fa7db7aa5256ffb2627767bdac831d29bb5/Hex.zip"
+          "hash": "sha256-XRDBdcif0cKZZJ8yWG2S1godI4ARAlCU2fxtbSa6JZM=",
+          "url": "https://anoma.ly/release/hex/files/5d10c175c89fd1c299649f32586d92d60a1d238011025094d9fc6d6d26ba2593/Hex.zip"
         },
         "aarch64-linux": {
-          "hash": "sha256-7Qt3epSPRiWeInsTRsmc1BzAJu9Qa49cr3585kHLui0=",
-          "url": "https://anoma.ly/release/hex/files/ed0b777a948f46259e227b1346c99cd41cc026ef506b8f5caf7e7ce641cbba2d/Hex-linux-arm64.deb"
+          "hash": "sha256-XRSyS/+4Xo/QlIv8/UtZgFkqiBnAnw5y0T1MuMYAR7g=",
+          "url": "https://anoma.ly/release/hex/files/5d14b24bffb85e8fd0948bfcfd4b5980592a8819c09f0e72d13d4cb8c60047b8/Hex-linux-arm64.deb"
         },
         "x86_64-linux": {
-          "hash": "sha256-qMBV10ijRzrDSNzWEn7QMQ09GVetK7X8Qr47kIbCLcM=",
-          "url": "https://anoma.ly/release/hex/files/a8c055d748a3473ac348dcd6127ed0310d3d1957ad2bb5fc42be3b9086c22dc3/Hex-linux-x64.deb"
+          "hash": "sha256-752mUh1qpjtWt7Wam/kvMy68EX9uN0epC0JN/6cCNco=",
+          "url": "https://anoma.ly/release/hex/files/ef9da6521d6aa63b56b7b59a9bf92f332ebc117f6e3747a90b424dffa70235ca/Hex-linux-x64.deb"
         }
       },
-      "version": "4.0.0-beta.25"
+      "version": "4.0.0-beta.26"
     },
     "blood-tools": {
       "sequence": 6,
@@ -300,15 +300,15 @@
     "thorn": {
       "systems": {
         "aarch64-darwin": {
-          "hash": "sha256-ktqNARbymU9ZBLRjETsRYNCiLdULT+WxJC8XuERKtWs=",
-          "url": "https://github.com/anomalyco/thorn/releases/download/v0.3.15/thorn-0.3.15-macos-arm64.tar.gz"
+          "hash": "sha256-3+MnNczfuxE2hnDN6KrMcSYBHlz/0xYkawBzbIXpjnc=",
+          "url": "https://github.com/anomalyco/thorn/releases/download/v0.3.16/thorn-0.3.16-macos-arm64.tar.gz"
         },
         "x86_64-linux": {
-          "hash": "sha256-2OASNvlVEgbNQgdCVXNRlbDwXFyn4LXljW36Tzzueek=",
-          "url": "https://github.com/anomalyco/thorn/releases/download/v0.3.15/thorn-0.3.15-linux-x64.tar.gz"
+          "hash": "sha256-a8W6lpBOQLBGeyfCPG0RkX7g4k8vtNT9MbZuHDrj0vI=",
+          "url": "https://github.com/anomalyco/thorn/releases/download/v0.3.16/thorn-0.3.16-linux-x64.tar.gz"
         }
       },
-      "version": "0.3.15"
+      "version": "0.3.16"
     }
   },
   "schema": 1
