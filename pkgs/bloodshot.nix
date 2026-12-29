@@ -28,7 +28,14 @@ in
     pkgs.rsync
     pkgs.pkg-config
   ];
-  buildInputs = lib.optionals linux libs;
+  buildInputs =
+    if linux then
+      libs ++ [ pkgs.icu ]
+    else
+      [
+        pkgs.apple-sdk_15
+        (pkgs.darwinMinVersionHook "15.0")
+      ];
   postPatch = ''
     substituteInPlace scripts/sync-upstream.sh --replace-fail "rsync -a " "rsync -a --chmod=Du+w "
   '';
@@ -38,7 +45,8 @@ in
       --replace-fail 'BLOODSHOT_VERSION: str = "0.0.0-local"' "BLOODSHOT_VERSION: str = \"$version\"" \
       --replace-fail 'BLOODSHOT_CHANNEL: str = "dev"' 'BLOODSHOT_CHANNEL: str = "stable"'
     ${lib.optionalString linux ''
-      export NIX_CFLAGS_COMPILE="$NIX_CFLAGS_COMPILE $(pkg-config --cflags freetype2 harfbuzz fribidi cairo)"
+      # Clang 23 deprecates the floating-point uses of the mixed integer/vector min and max builtins.
+      export NIX_CFLAGS_COMPILE="$NIX_CFLAGS_COMPILE -Wno-deprecated-builtins $(pkg-config --cflags freetype2 harfbuzz fribidi cairo)"
     ''}
   '';
   postInstall = lib.optionalString linux ''

@@ -6,6 +6,7 @@
   patchelf,
   makeWrapper,
   clang,
+  apple-sdk_15,
   lld,
   git,
   release,
@@ -13,6 +14,8 @@
 }:
 let
   linux = stdenvNoCC.hostPlatform.isLinux;
+  darwin = stdenvNoCC.hostPlatform.isDarwin;
+  sdkFlag = lib.optionalString darwin " --set-default SDKROOT ${apple-sdk_15.sdkroot}";
   pin = release.systems.${stdenvNoCC.hostPlatform.system};
   seed = fetchurl {
     inherit (pin) url;
@@ -34,6 +37,7 @@ stdenvNoCC.mkDerivation {
   };
 
   nativeBuildInputs = [ makeWrapper ] ++ toolchain ++ lib.optional linux patchelf;
+  buildInputs = lib.optional darwin apple-sdk_15;
   # The std-store is sealed to the exact compiler binary.
   dontFixup = true;
   disallowedReferences = [ seed ];
@@ -82,7 +86,7 @@ stdenvNoCC.mkDerivation {
       makeWrapper "$dest/$program" "$out/bin/$program" \
         --set-default BLOOD_TOOLCHAIN local --set-default BLOOD_TOOLCHAIN_AUTO 0 \
         --set-default BLOOD_CC ${lib.getExe clang} --set-default BLOOD_DIRECT_LD 0 \
-        --prefix PATH : ${lib.makeBinPath toolchain}
+        --prefix PATH : ${lib.makeBinPath toolchain}${sdkFlag}
     done
     runHook postInstall
   '';
