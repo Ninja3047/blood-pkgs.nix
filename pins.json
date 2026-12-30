@@ -52,6 +52,10 @@
         },
         "version": "0.0.26"
       },
+      "sdk": {
+        "hash": "sha256-HQdj0UvUekbx+k2jWiTTFpbZkV0RNyBfunzKDUxFvcw=",
+        "rev": "5e39bf1df33b6f948a10ad29dc8060682bf0233d"
+      },
       "sequence": 26,
       "source": {
         "hash": "sha256-0q4LDZ2qTIFwe+y0euEgL3Ezh2KuI+44KfB1+vXFHdo=",

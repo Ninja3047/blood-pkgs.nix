@@ -2,10 +2,11 @@
   pkgs,
   source,
   release,
-  blood,
+  ...
 }:
 let
   inherit (pkgs) lib;
+  sdk = source "blood" release.sdk;
   transcribe = pkgs.stdenv.mkDerivation {
     pname = "hex-transcribe";
     version = builtins.substring 0 12 release.transcribe.rev;
@@ -73,7 +74,7 @@ in
   ];
   postPatch = ''
     mkdir -p pkg libs/hex_host/vendor/transcribe
-    cp -R ${blood.src}/pkg/{abi,color,gpu,motion,objc,ui,bsqlite,verify,image} pkg/
+    cp -R ${sdk}/pkg/{abi,color,gpu,motion,objc,ui,bsqlite,verify,image} pkg/
     cp -R ${transcribe}/{include,lib} libs/hex_host/vendor/transcribe/
   '';
   preBuild = ''

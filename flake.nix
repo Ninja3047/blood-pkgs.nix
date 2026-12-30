@@ -92,6 +92,11 @@
         in
         tools.${system}
         // lib.mapAttrs' (name: pkg: lib.nameValuePair "${name}-compiler" pkg.compiler) pinned
+        // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+          # Launch signed apps after Nix has finished registering their bundles.
+          hex-version = pkgs.testers.testVersion { package = tools.${system}.hex; };
+          switchblade-version = pkgs.testers.testVersion { package = tools.${system}.switchblade; };
+        }
         // {
           updater =
             pkgs.runCommand "blood-updater-checks"

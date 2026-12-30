@@ -124,6 +124,8 @@ class UpdateTest(unittest.TestCase):
         for path, value in [
             (("blood", "source", "rev"), "main"),
             (("blood-hex", "source", "hash"), "ab" * 32),
+            (("blood-hex", "sdk", "rev"), "dev"),
+            (("blood-hex", "sdk", "hash"), "not-a-hash"),
             (("blood-hex", "transcribe", "rev"), "a" * 39),
             (("bloodshot", "compiler", "source", "rev"), "v1"),
             (("bloodshot", "compiler", "systems", "x86_64-linux", "url"), "https://example.com/blood"),
@@ -167,6 +169,42 @@ class UpdateTest(unittest.TestCase):
             asset["url"] = f"/release/example/files/{asset['sha256']}/linux-x64.zip"
             self.assertEqual(update.from_manifest(spec, old, {})["source"]["rev"], "b" * 40)
             tag.assert_called_once_with(spec["repo"], "v1.0.0")
+
+    def test_hex_uses_separate_compiler_and_sdk_revisions(self):
+        catalog = json.loads((update.ROOT / "catalog.json").read_text())
+        release = {"tag_name": "v0.0.26", "prerelease": False, "draft": False}
+        compiler, sdk, transcribe = "a" * 40, "b" * 40, "c" * 40
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "scripts").mkdir()
+            (root / "scripts/install-toolchain.sh").write_text(
+                f'BLOOD_VER="0.0.26"\nBLOOD_PKG_COMMIT="{sdk}"\nTRANSCRIBE_SOURCE_REF="{transcribe}"\n'
+            )
+
+            def pin(repo, rev):
+                return {"repo": repo, "rev": rev}, root
+
+            with patch.object(update, "source_pin", side_effect=pin), \
+                    patch.object(update, "tag_commit", return_value=compiler) as tag, \
+                    patch.object(update, "fetch_json", return_value=release), \
+                    patch.object(update, "compiler_artifacts", return_value={}):
+                result = update.source_inputs(catalog["blood-hex"], "d" * 40, catalog)
+            tag.assert_called_once_with("anomalyco/blood", "v0.0.26")
+            self.assertEqual(result["compiler"]["source"], {"repo": "anomalyco/blood", "rev": compiler})
+            self.assertEqual(result["sdk"], {"repo": "anomalyco/blood", "rev": sdk})
+            self.assertEqual(result["transcribe"], {"repo": "anomalyco/transcribe.cpp", "rev": transcribe})
+
+    def test_bloodshot_requires_the_matching_compiler(self):
+        catalog = json.loads((update.ROOT / "catalog.json").read_text())
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "scripts").mkdir()
+            (root / "scripts/BLOOD_SHA").write_text("a" * 40)
+            (root / "workspace.blood").write_text('toolchain: "0.0.23"')
+            with patch.object(update, "source_pin", return_value=({}, root)), \
+                    patch.object(update, "tag_commit", return_value="b" * 40), \
+                    self.assertRaisesRegex(ValueError, "SDK does not match"):
+                update.source_inputs(catalog["bloodshot"], "c" * 40, catalog)
 
     def test_hex_matches_only_a_unique_blood_publication(self):
         spec = {"repo": "anomalyco/hex", "branch": "blood"}

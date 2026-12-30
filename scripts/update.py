@@ -233,7 +233,7 @@ def source_inputs(spec: dict, rev: str, catalog: dict) -> dict:
     source, root = source_pin(repo, rev)
     result = {"source": source}
     if repo == "anomalyco/bloodshot":
-        commit = (root / "scripts/BLOOD_SHA").read_text().strip()
+        sdk_commit = (root / "scripts/BLOOD_SHA").read_text().strip()
         workspace = (root / "workspace.blood").read_text()
         version = re.search(r'^\s*toolchain: "(\d+\.\d+\.\d+)"', workspace, re.M)
     elif repo == "anomalyco/hex":
@@ -243,20 +243,24 @@ def source_inputs(spec: dict, rev: str, catalog: dict) -> dict:
         transcribe = re.search(r'^TRANSCRIBE_SOURCE_REF="([a-f0-9]{40})"', script, re.M)
         if not sdk or not transcribe:
             raise ValueError("missing Hex source dependencies")
-        commit = sdk[1]
+        sdk_commit = sdk[1]
         result["transcribe"] = source_pin("anomalyco/transcribe.cpp", transcribe[1])[0]
     else:
         return result
-    if not version or not COMMIT.fullmatch(commit):
+    if not version or not COMMIT.fullmatch(sdk_commit):
         raise ValueError(f"{repo}: missing Blood toolchain")
     tag = "v" + version[1]
-    if tag_commit("anomalyco/blood", tag) != commit:
+    compiler_commit = tag_commit("anomalyco/blood", tag)
+    if repo == "anomalyco/hex":
+        # Hex pins its pkg/ snapshot independently of the compiler release.
+        result["sdk"] = source_pin("anomalyco/blood", sdk_commit)[0]
+    elif compiler_commit != sdk_commit:
         raise ValueError(f"{repo}: SDK does not match the Blood compiler tag")
     release = fetch_json(f"{GH_API}/repos/anomalyco/blood/releases/tags/{tag}")
     if release["tag_name"] != tag or release["prerelease"] or release["draft"]:
         raise ValueError(f"{repo}: invalid compiler release")
     result["compiler"] = {
-        "source": source_pin("anomalyco/blood", commit)[0],
+        "source": source_pin("anomalyco/blood", compiler_commit)[0],
         **compiler_artifacts(release, compiler_targets(spec, catalog)),
     }
     return result
@@ -379,6 +383,7 @@ def validate(catalog: dict, lock: dict) -> None:
         if name in ("blood-hex", "bloodshot"):
             validate_compiler(item["compiler"], compiler_targets(spec, catalog))
         if name == "blood-hex":
+            validate_source(item["sdk"])
             validate_source(item["transcribe"])
         if spec["kind"] == "github-source":
             continue
