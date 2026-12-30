@@ -56,30 +56,30 @@
         "hash": "sha256-NyArBOipJA8hGCsp4nvWxVnwrE9acYaoLVQ1PrWW2FA=",
         "rev": "c816a996a088017dea12f3ccbfe1c4534d9037bd"
       },
-      "sequence": 30,
+      "sequence": 32,
       "source": {
-        "hash": "sha256-bSXLqdmytLkaHk/2rogVNxogXN0JSqSC3zo76szXPuU=",
-        "rev": "712b08857b40ce62cacf63d774f8053e1efcf478"
+        "hash": "sha256-LfYryVAUguYwSvG60oKKNtl8dOg32HR8uzBsawJK3mk=",
+        "rev": "972330a440b9d361633dee618edaa2e7446bb478"
       },
       "systems": {
         "aarch64-darwin": {
-          "hash": "sha256-jPVlbWWrbBVz/+KHJmedAUu3JVWtZnsXUrisGv5EEqk=",
-          "url": "https://anoma.ly/release/hex/files/8cf5656d65ab6c1573ffe28726679d014bb72555ad667b1752b8ac1afe4412a9/Hex.zip"
+          "hash": "sha256-xJrBC5UYvroMiZgQSvQWHNLFgKcQEXDIn75xklfwsdw=",
+          "url": "https://anoma.ly/release/hex/files/c49ac10b9518beba0c8998104af4161cd2c580a7101170c89fbe719257f0b1dc/Hex.zip"
         },
         "aarch64-linux": {
-          "hash": "sha256-3IPsmiABCb2GfJYrQxf1QcEd40gPC8aCcS9P5rO9Cpk=",
-          "url": "https://anoma.ly/release/hex/files/dc83ec9a200109bd867c962b4317f541c11de3480f0bc682712f4fe6b3bd0a99/Hex-linux-arm64.deb"
+          "hash": "sha256-zRsKoJjXRAyXBtgQu3OmQHJGkiwpxg6GdxyaVy/2Jjc=",
+          "url": "https://anoma.ly/release/hex/files/cd1b0aa098d7440c9706d810bb73a6407246922c29c60e86771c9a572ff62637/Hex-linux-arm64.deb"
         },
         "x86_64-linux": {
-          "hash": "sha256-xhyjXMZalYVhP1coY/aaNOXXZM9ujDQqx/hY9aXejbM=",
-          "url": "https://anoma.ly/release/hex/files/c61ca35cc65a9585613f572863f69a34e5d764cf6e8c342ac7f858f5a5de8db3/Hex-linux-x64.deb"
+          "hash": "sha256-IKz9Kfng5wnMxO4vMRv/OqAe7uk5DMa8j6Y3Xh053og=",
+          "url": "https://anoma.ly/release/hex/files/20acfd29f9e0e709ccc4ee2f311bff3aa01eeee9390cc6bc8fa6375e1d39de88/Hex-linux-x64.deb"
         }
       },
       "transcribe": {
         "hash": "sha256-ahUtERsA26QyR2MBcxlU5XB2GQI4Bk7/+HAnLqkwCMk=",
         "rev": "7e3eca579c05792b37a693c322866ef3a4f097a3"
       },
-      "version": "4.0.0-beta.30"
+      "version": "4.0.0-beta.32"
     },
     "bloodshot": {
       "compiler": {
