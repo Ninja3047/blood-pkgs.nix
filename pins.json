@@ -53,33 +53,33 @@
         "version": "0.0.26"
       },
       "sdk": {
-        "hash": "sha256-HQdj0UvUekbx+k2jWiTTFpbZkV0RNyBfunzKDUxFvcw=",
-        "rev": "5e39bf1df33b6f948a10ad29dc8060682bf0233d"
+        "hash": "sha256-v9+6swO+7WjM5xkLHw8oDoJrDLFugPhAHeRqlXkuDaw=",
+        "rev": "934e3a197ff49a8fac98aff9db7e2b5ff3823343"
       },
-      "sequence": 26,
+      "sequence": 29,
       "source": {
-        "hash": "sha256-0q4LDZ2qTIFwe+y0euEgL3Ezh2KuI+44KfB1+vXFHdo=",
-        "rev": "c68a4023611823a83a37927365a7457af18b6174"
+        "hash": "sha256-qHmOZ67HY0aZzMVXQkcVSptwCxp/Ibi4REgV0y34ny4=",
+        "rev": "4b2dc49ddca01bf219ca451a5140eda8c4a8900a"
       },
       "systems": {
         "aarch64-darwin": {
-          "hash": "sha256-XRDBdcif0cKZZJ8yWG2S1godI4ARAlCU2fxtbSa6JZM=",
-          "url": "https://anoma.ly/release/hex/files/5d10c175c89fd1c299649f32586d92d60a1d238011025094d9fc6d6d26ba2593/Hex.zip"
+          "hash": "sha256-hh5e3Kd3+7osakL+4j6GrqdaLDFIF6XGd3Q5rVlT1Yg=",
+          "url": "https://anoma.ly/release/hex/files/861e5edca777fbba2c6a42fee23e86aea75a2c314817a5c6777439ad5953d588/Hex.zip"
         },
         "aarch64-linux": {
-          "hash": "sha256-XRSyS/+4Xo/QlIv8/UtZgFkqiBnAnw5y0T1MuMYAR7g=",
-          "url": "https://anoma.ly/release/hex/files/5d14b24bffb85e8fd0948bfcfd4b5980592a8819c09f0e72d13d4cb8c60047b8/Hex-linux-arm64.deb"
+          "hash": "sha256-7nocxF0lGEekhSw2FKjpAX8bGQ30jks2zcm/pXI7ccw=",
+          "url": "https://anoma.ly/release/hex/files/ee7a1cc45d251847a4852c3614a8e9017f1b190df48e4b36cdc9bfa5723b71cc/Hex-linux-arm64.deb"
         },
         "x86_64-linux": {
-          "hash": "sha256-752mUh1qpjtWt7Wam/kvMy68EX9uN0epC0JN/6cCNco=",
-          "url": "https://anoma.ly/release/hex/files/ef9da6521d6aa63b56b7b59a9bf92f332ebc117f6e3747a90b424dffa70235ca/Hex-linux-x64.deb"
+          "hash": "sha256-gXimaDwL4AnuRNV/WeQeZFrXdypCTP7N+OSiBHOad24=",
+          "url": "https://anoma.ly/release/hex/files/8178a6683c0be009ee44d57f59e41e645ad7772a424cfecdf8e4a204739a776e/Hex-linux-x64.deb"
         }
       },
       "transcribe": {
         "hash": "sha256-ahUtERsA26QyR2MBcxlU5XB2GQI4Bk7/+HAnLqkwCMk=",
         "rev": "7e3eca579c05792b37a693c322866ef3a4f097a3"
       },
-      "version": "4.0.0-beta.26"
+      "version": "4.0.0-beta.29"
     },
     "bloodshot": {
       "compiler": {
@@ -106,22 +106,22 @@
       "version": "0.1.1"
     },
     "switchblade": {
-      "sequence": 15,
+      "sequence": 21,
       "source": {
-        "hash": "sha256-8bcI+MiFY9d000eijnp0LhEpbgS4vDvP7QqWUPaiKrg=",
-        "rev": "8f85e6ad6618a763453615b97bc6b0a04fd09fd4"
+        "hash": "sha256-JXGGGrASwKjkSOmDXJt0LkYUoXcJiHekcsmSFTz29iU=",
+        "rev": "447fbbbcbb30e3b03d70eabd42d53f2437b97357"
       },
       "systems": {
         "aarch64-darwin": {
-          "hash": "sha256-jr74MHTWUhL9SMQKHocp9KU42NZ9FkXy0rgFbRiSkg8=",
-          "url": "https://anoma.ly/release/switchblade/files/8ebef83074d65212fd48c40a1e8729f4a538d8d67d1645f2d2b8056d1892920f/Switchblade-0.1.10-macos-arm64.zip"
+          "hash": "sha256-cdSd5JzrP2rC9bD9WUuj3m/P24KAnbznoCAeIcWqGqM=",
+          "url": "https://anoma.ly/release/switchblade/files/71d49de49ceb3f6ac2f5b0fd594ba3de6fcfdb82809dbce7a0201e21c5aa1aa3/Switchblade-0.1.12-macos-arm64.zip"
         },
         "x86_64-linux": {
-          "hash": "sha256-PJ0ZfdmEwRfGWXSna2fvnP+sipf6slKWbwjpWbuCiDE=",
-          "url": "https://anoma.ly/release/switchblade/files/3c9d197dd984c117c65974a76b67ef9cffac8a97fab252966f08e959bb828831/switchblade-0.1.10-linux-x64.AppImage"
+          "hash": "sha256-PdrGOl8VQnu8yNN2BR9lKX6twpKxLRcgJiSU+mMe98w=",
+          "url": "https://anoma.ly/release/switchblade/files/3ddac63a5f15427bbcc8d376051f65297eadc292b12d1720262494fa631ef7cc/switchblade-0.1.12-linux-x64.AppImage"
         }
       },
-      "version": "0.1.10"
+      "version": "0.1.12"
     }
   },
   "schema": 2
