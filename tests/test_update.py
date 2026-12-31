@@ -49,7 +49,7 @@ class UpdateTest(unittest.TestCase):
         for name in ("blood", "blood-hex"):
             with self.subTest(name=name):
                 invalid = copy.deepcopy(lock)
-                pin = invalid["packages"][name]["systems"]["x86_64-linux"]
+                pin = invalid["packages"][name]["systems"]["aarch64-darwin"]
                 pin["url"] = "https://github.com/other/project/releases/download/1/file"
                 with self.assertRaises(ValueError):
                     update.validate(catalog, invalid)
@@ -237,7 +237,7 @@ class UpdateTest(unittest.TestCase):
                     patch.object(update, "fetch_json", return_value=release), \
                     patch.object(update, "compiler_artifacts", return_value={}) as artifacts:
                 result = update.source_inputs(catalog["switchblade"], "e" * 40, catalog)
-            artifacts.assert_called_once_with(release, {"x86_64-linux": catalog["blood"]["systems"]["x86_64-linux"]})
+            artifacts.assert_called_once_with(release, {"x86_64-linux": "linux-x86_64", "aarch64-linux": "linux-arm64"})
             tag.assert_called_with("anomalyco/awslc", "v5.19.0-1")
             self.assertEqual(result["compiler"]["source"]["rev"], compiler)
             self.assertEqual(result["awslc"]["source"]["rev"], driver)
@@ -254,11 +254,6 @@ class UpdateTest(unittest.TestCase):
         catalog = json.loads((update.ROOT / "catalog.json").read_text())
         lock = json.loads((update.ROOT / "pins.json").read_text())
         item = lock["packages"]["switchblade"]
-        item["version"] = "0.1.24"
-        blood = lock["packages"]["blood"]
-        item["compiler"] = {**blood, "systems": {"x86_64-linux": blood["systems"]["x86_64-linux"]}}
-        item["awslc"] = dict.fromkeys(("source", "aws", "argon2"), blood["source"])
-        item["awslc"]["version"] = "5.19.0-1"
         update.validate(catalog, lock)
         item["awslc"]["argon2"] = {"rev": "main", "hash": update.sri("ab" * 32)}
         with self.assertRaisesRegex(ValueError, "invalid source pin"):
@@ -293,17 +288,11 @@ class UpdateTest(unittest.TestCase):
         with patch.object(update, "fetch_json", side_effect=responses), self.assertRaisesRegex(ValueError, "unique"):
             update.published_commit(spec, published)
 
-    def test_source_release_must_cover_every_host(self):
+    def test_source_release_rejects_rollback(self):
         catalog = json.loads((update.ROOT / "catalog.json").read_text())
-        spec = catalog["bloodshot"]
-        release = {"tag_name": "v1.0.0", "assets": [
-            {"state": "uploaded", "name": "bloodshot-1.0.0-linux-x64.tar.gz"},
-        ]}
-        with patch.object(update, "github_releases", return_value=[release]):
-            with self.assertRaisesRegex(ValueError, "incomplete"):
-                update.from_github("bloodshot", spec, None, catalog)
+        with patch.object(update, "github_releases", return_value=[{"tag_name": "v1.0.0"}]):
             with self.assertRaisesRegex(ValueError, "regressed"):
-                update.from_github("bloodshot", spec, {"version": "2.0.0"}, catalog)
+                update.from_github(catalog["bloodshot"], {"version": "2.0.0"}, catalog)
 
 
 if __name__ == "__main__":

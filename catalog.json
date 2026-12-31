@@ -19,8 +19,8 @@
     "homepage": "https://anoma.ly/hex/blood/",
     "systems": {
       "aarch64-darwin": "macos-arm64",
-      "x86_64-linux": "linux-x64-deb",
-      "aarch64-linux": "linux-arm64-deb"
+      "x86_64-linux": "source",
+      "aarch64-linux": "source"
     },
     "repo": "anomalyco/hex",
     "branch": "blood",
@@ -59,7 +59,8 @@
     "homepage": "https://anoma.ly/switchblade/",
     "systems": {
       "aarch64-darwin": "macos-arm64",
-      "x86_64-linux": "linux-x64-appimage"
+      "x86_64-linux": "source",
+      "aarch64-linux": "source"
     },
     "repo": "anomalyco/switchblade"
   },
@@ -125,8 +126,8 @@
     "description": "Code-first GPU motion graphics and film studio",
     "homepage": "https://github.com/anomalyco/bloodshot",
     "systems": {
-      "aarch64-darwin": "macos-arm64",
-      "x86_64-linux": "linux-x64"
+      "aarch64-darwin": "source",
+      "x86_64-linux": "source"
     }
   }
 }

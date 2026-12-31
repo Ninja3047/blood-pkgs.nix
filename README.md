@@ -68,7 +68,7 @@ nix.settings = {
 | --- | :---: | :---: | :---: |
 | [`blood`](https://github.com/anomalyco/blood) (default) | ✓ | ✓ | ✓ |
 | [`hex`](https://github.com/anomalyco/hex/tree/blood) / [`blood-hex`](https://github.com/anomalyco/hex/tree/blood) (Hex 4 beta) | ✓ | ✓ | ✓ |
-| [`switchblade`](https://github.com/anomalyco/switchblade) | ✓ | — | ✓ |
+| [`switchblade`](https://github.com/anomalyco/switchblade) | ✓ | ✓ | ✓ |
 | [`bloodshot`](https://github.com/anomalyco/bloodshot) | ✓ | — | ✓ |
 | [`bawk`](https://github.com/anomalyco/blood/tree/dev/apps/bawk2) | ✓ | ✓ | ✓ |
 | [`bcsv`](https://github.com/anomalyco/blood/tree/dev/apps/bcsv) | ✓ | ✓ | ✓ |

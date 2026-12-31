@@ -1,7 +1,13 @@
-{ pkgs, blood, ... }:
+{
+  pkgs,
+  blood,
+  release,
+  ...
+}:
 let
   inherit (pkgs) lib;
   linux = pkgs.stdenv.hostPlatform.isLinux;
+  usesRsync = lib.versionOlder release.version "0.1.2";
   libs = with pkgs; [
     cairo
     ffmpeg_8
@@ -24,10 +30,7 @@ let
 in
 {
   entry = "bloodshot.cli.main";
-  nativeBuildInputs = [
-    pkgs.rsync
-    pkgs.pkg-config
-  ];
+  nativeBuildInputs = lib.optional usesRsync pkgs.rsync ++ [ pkgs.pkg-config ];
   buildInputs =
     if linux then
       libs ++ [ pkgs.icu ]
@@ -37,7 +40,7 @@ in
         pkgs.zlib
         (pkgs.darwinMinVersionHook "15.0")
       ];
-  postPatch = ''
+  postPatch = lib.optionalString usesRsync ''
     substituteInPlace scripts/sync-upstream.sh --replace-fail "rsync -a " "rsync -a --chmod=Du+w "
   '';
   preBuild = ''

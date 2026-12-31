@@ -10,6 +10,7 @@
   awslc,
 }:
 let
+  target = if stdenv.hostPlatform.isAarch64 then "linux-arm64" else "linux-x64";
   aws = fetchFromGitHub {
     owner = "aws";
     repo = "aws-lc";
@@ -55,10 +56,10 @@ stdenv.mkDerivation {
     export HOME="$TMPDIR/home" GOPROXY=off
     export CMAKE_BUILD_PARALLEL_LEVEL="$NIX_BUILD_CORES"
     export NIX_CFLAGS_COMPILE="$NIX_CFLAGS_COMPILE -ffile-prefix-map=$PWD=."
-    python3 scripts/build.py --target linux-x64 --skip-fetch
+    python3 scripts/build.py --target ${target} --skip-fetch
   '';
   installPhase = ''
     mkdir -p "$out"
-    cp -r .build/linux-x64/stage/awslc-$version-linux-x64/{include,lib,licenses} "$out/"
+    cp -r .build/${target}/stage/awslc-$version-${target}/{include,lib,licenses} "$out/"
   '';
 }

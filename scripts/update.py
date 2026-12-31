@@ -92,6 +92,17 @@ def check_manifest_url(url: str, app: str, digest: str) -> None:
         raise ValueError(f"unexpected content-addressed URL: {url}")
 
 
+def manifest_targets(spec: dict) -> dict:
+    # Source-only systems still need compiler pins but have no upstream app artifact.
+    targets = {}
+    for system, target in spec["systems"].items():
+        if target != "source":
+            targets[system] = target
+        elif not spec.get("repo") or (system.endswith("-darwin") and "bundle" in spec):
+            raise ValueError(f"{system}: cannot build this package from source")
+    return targets
+
+
 def manifest_pin(spec: dict, manifest: dict, old: dict | None) -> dict:
     for field in ("app", "artifact", "channel"):
         if manifest.get(field) != spec[field]:
@@ -115,7 +126,7 @@ def manifest_pin(spec: dict, manifest: dict, old: dict | None) -> dict:
         if spec["channel"] == "stable" and stable_key(version) < stable_key(old["version"]):
             raise ValueError("stable release regressed")
     systems = {}
-    for system, target in spec["systems"].items():
+    for system, target in manifest_targets(spec).items():
         asset = release["targets"].get(target)
         if not asset:
             raise ValueError(f"release {version} has no {target} target")
@@ -246,16 +257,17 @@ def check_switchblade_lock(root: Path, commit: str, version: str) -> None:
 
 def awslc_inputs(sdk: Path) -> dict:
     manifest = (sdk / "pkg/crypto/awslc/package.blood").read_text()
-    archive = re.search(r'/awslc-(\d+\.\d+\.\d+-\d+)-linux-x64\.tar\.gz"', manifest)
-    if not archive:
-        raise ValueError("missing AWS-LC release for Linux")
-    source, driver = source_pin("anomalyco/awslc", tag_commit("anomalyco/awslc", "v" + archive[1]))
+    releases = set(re.findall(r'/awslc-(\d+\.\d+\.\d+-\d+)-linux-(?:x64|arm64)\.tar\.gz"', manifest))
+    if len(releases) != 1:
+        raise ValueError("expected one AWS-LC release for Linux")
+    version = releases.pop()
+    source, driver = source_pin("anomalyco/awslc", tag_commit("anomalyco/awslc", "v" + version))
     versions = json.loads((driver / "versions.json").read_text())
-    if (versions["version"] != archive[1] or versions["awslc"]["repo"] != "https://github.com/aws/aws-lc.git"
+    if (versions["version"] != version or versions["awslc"]["repo"] != "https://github.com/aws/aws-lc.git"
             or versions["argon2"]["repo"] != "https://github.com/P-H-C/phc-winner-argon2.git"):
         raise ValueError("unexpected AWS-LC sources")
     return {
-        "version": archive[1],
+        "version": version,
         "source": source,
         "aws": source_pin("aws/aws-lc", versions["awslc"]["commit"])[0],
         "argon2": source_pin("P-H-C/phc-winner-argon2", versions["argon2"]["commit"])[0],
@@ -314,8 +326,7 @@ def source_inputs(spec: dict, rev: str, catalog: dict) -> dict:
 
 def compiler_targets(spec: dict, catalog: dict) -> dict:
     hosts = catalog["blood"]["systems"]
-    return {system: hosts[system] for system in spec["systems"]
-            if not (system.endswith("-darwin") and "bundle" in spec)}
+    return {system: hosts[system] for system, target in spec["systems"].items() if target == "source"}
 
 
 def checksums(assets: dict, repo: str, tag: str) -> dict:
@@ -357,7 +368,7 @@ def compiler_artifacts(release: dict, targets: dict) -> dict:
     return {"version": version, "systems": systems}
 
 
-def from_github(name: str, spec: dict, old: dict | None, catalog: dict) -> dict:
+def from_github(spec: dict, old: dict | None, catalog: dict) -> dict:
     repo = spec["repo"]
     releases = github_releases(repo)
     if not releases:
@@ -369,9 +380,6 @@ def from_github(name: str, spec: dict, old: dict | None, catalog: dict) -> dict:
         raise ValueError("GitHub release regressed")
     same_release = old and old["version"] == version
     if spec["kind"] == "github-source":
-        uploaded = {a["name"] for a in release["assets"] if a["state"] == "uploaded"}
-        if any(f"{name}-{version}-{target}.tar.gz" not in uploaded for target in spec["systems"].values()):
-            raise ValueError(f"{tag} release assets incomplete")
         if same_release:
             return old
         return {"version": version, **source_inputs(spec, tag_commit(repo, tag), catalog)}
@@ -426,10 +434,9 @@ def validate(catalog: dict, lock: dict) -> None:
         checked_version(item["version"], spec.get("channel") == "stable" or spec["kind"] == "github-source")
         if spec.get("repo"):
             validate_source(item["source"])
-        if name in ("blood-hex", "bloodshot"):
+        if "source" in spec["systems"].values():
             validate_compiler(item["compiler"], compiler_targets(spec, catalog))
-        if name == "switchblade" and stable_key(item["version"]) >= (0, 1, 24):
-            validate_compiler(item["compiler"], compiler_targets(spec, catalog))
+        if name == "switchblade":
             checked_version(item["awslc"]["version"])
             for key in ("source", "aws", "argon2"):
                 validate_source(item["awslc"][key])
@@ -438,7 +445,7 @@ def validate(catalog: dict, lock: dict) -> None:
             validate_source(item["transcribe"])
         if spec["kind"] == "github-source":
             continue
-        if not item["systems"] or item["systems"].keys() != spec["systems"].keys():
+        if not spec["systems"] or item["systems"].keys() != manifest_targets(spec).keys():
             raise ValueError(f"{name}: pin targets differ from catalog")
         if type(item.get("sequence")) is not int or item["sequence"] < 1:
             raise ValueError(f"{name}: invalid sequence")
@@ -482,7 +489,7 @@ def main() -> int:
         spec = catalog[name]
         old = lock["packages"].get(name)
         try:
-            candidate = from_manifest(spec, old, catalog) if spec["kind"] == "manifest" else from_github(name, spec, old, catalog)
+            candidate = from_manifest(spec, old, catalog) if spec["kind"] == "manifest" else from_github(spec, old, catalog)
             if candidate != old:
                 lock["packages"][name] = candidate
                 changed = True

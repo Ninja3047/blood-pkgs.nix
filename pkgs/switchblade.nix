@@ -68,8 +68,6 @@ in
         )
       }
   '';
-}
-// lib.optionalAttrs (release ? awslc) {
   env = {
     SWITCHBLADE_BLOOD = lib.getExe blood;
     BLOOD_STD_STORE = "${blood}/libexec/blood/std-store";
