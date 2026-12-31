@@ -116,22 +116,50 @@
       "version": "0.4.0-beta.2"
     },
     "switchblade": {
-      "sequence": 30,
+      "awslc": {
+        "argon2": {
+          "hash": "sha256-cYipidr4SRfalfzIj7INl5zOo29dRr+AlilWYFvymVw=",
+          "rev": "62358ba2123abd17fccf2a108a301d4b52c01a7c"
+        },
+        "aws": {
+          "hash": "sha256-MRnl1jTmsO6AUpYF1CnOC2vs5cjAF3QUxwWverCrH00=",
+          "rev": "99ba05918ab9a80159d7404f8aefc2c21fb668ed"
+        },
+        "source": {
+          "hash": "sha256-60gGsNb6RSiSg44mXmpw+tCXAhV7On8RLN546VZvDPQ=",
+          "rev": "9574f96ae7013fd1a25f23340703655fb36c97d2"
+        },
+        "version": "5.19.0-1"
+      },
+      "compiler": {
+        "source": {
+          "hash": "sha256-zrrGGLIhVESmj6Yd/4zyQJtJrrpoHn4gO2+DwNsaMEE=",
+          "rev": "c3b7430d145ebedb7248e0b92a86780d14c8c211"
+        },
+        "systems": {
+          "x86_64-linux": {
+            "hash": "sha256-ZyL0jsBAcBdZXAU5aCB3EyOFYHcQ8WV+N2aISmSDNls=",
+            "url": "https://github.com/anomalyco/blood/releases/download/v0.0.28/blood-0.0.28-linux-x86_64.tar.gz"
+          }
+        },
+        "version": "0.0.28"
+      },
+      "sequence": 55,
       "source": {
-        "hash": "sha256-EEviDrSPKpLl8s8yiR49SLb9yeUWuH0yyCjQNHpaE68=",
-        "rev": "c5d27cb9ca47eab87677326469149c1f095cdae2"
+        "hash": "sha256-ZRaT9KEgAa0POJEUSZCXLsaeoCJYCMpdB5tlPJrXSzQ=",
+        "rev": "cdf20709d717d0096e492956f18fbc5761c70dfc"
       },
       "systems": {
         "aarch64-darwin": {
-          "hash": "sha256-tF9Y/I+JLI+LyANMdNWn4s6jSOQFbm1xxaFNvhR//2I=",
-          "url": "https://anoma.ly/release/switchblade/files/b45f58fc8f892c8f8bc8034c74d5a7e2cea348e4056e6d71c5a14dbe147fff62/Switchblade-0.1.15-macos-arm64.zip"
+          "hash": "sha256-gHbs35IVd50/sPSG62vgmGMJl/nJEGJdYvJmHPApLdU=",
+          "url": "https://anoma.ly/release/switchblade/files/8076ecdf9215779d3fb0f486eb6be098630997f9c910625d62f2661cf0292dd5/Switchblade-0.1.24-macos-arm64.zip"
         },
         "x86_64-linux": {
-          "hash": "sha256-shL44OI7NohQTotNB7fISJgL3/1yIXwf7cYuWHJOFV8=",
-          "url": "https://anoma.ly/release/switchblade/files/b212f8e0e23b3688504e8b4d07b7c848980bdffd72217c1fedc62e58724e155f/switchblade-0.1.15-linux-x64.AppImage"
+          "hash": "sha256-6bNF/UD0JOVDbbN3OD5jUUaIqemPyKpIuPdCdCLlTno=",
+          "url": "https://anoma.ly/release/switchblade/files/e9b345fd40f424e5436db377383e63514688a9e98fc8aa48b8f7427422e54e7a/switchblade-0.1.24-linux-x64.AppImage"
         }
       },
-      "version": "0.1.15"
+      "version": "0.1.24"
     }
   },
   "schema": 2
