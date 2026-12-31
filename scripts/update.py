@@ -228,6 +228,40 @@ def tool_versions(root: Path, catalog: dict) -> dict:
     return versions
 
 
+def check_switchblade_lock(root: Path, commit: str, version: str) -> None:
+    # The Nix build replaces these two remote dependencies with local workspace members.
+    lock = (root / "package.lock").read_text()
+    paths = {"crypto": "pkg/crypto", "crypto.awslc": "pkg/crypto/awslc"}
+    expected = {
+        (name, path, "https://github.com/anomalyco/blood.git", f"refs/tags/v{version}", commit)
+        for name, path in paths.items()
+    }
+    locked = set()
+    for block in re.findall(r"LockedDep\s*\{([^{}]*)\}", lock):
+        dep = dict(re.findall(r'(\w+):\s*"([^"]+)"', block))
+        locked.add(tuple(dep.get(k) for k in ("name", "path", "url", "ref", "commit")))
+    if locked != expected or lock.count("LockedDep") != len(expected):
+        raise ValueError("unexpected dependencies in Switchblade package.lock")
+
+
+def awslc_inputs(sdk: Path) -> dict:
+    manifest = (sdk / "pkg/crypto/awslc/package.blood").read_text()
+    archive = re.search(r'/awslc-(\d+\.\d+\.\d+-\d+)-linux-x64\.tar\.gz"', manifest)
+    if not archive:
+        raise ValueError("missing AWS-LC release for Linux")
+    source, driver = source_pin("anomalyco/awslc", tag_commit("anomalyco/awslc", "v" + archive[1]))
+    versions = json.loads((driver / "versions.json").read_text())
+    if (versions["version"] != archive[1] or versions["awslc"]["repo"] != "https://github.com/aws/aws-lc.git"
+            or versions["argon2"]["repo"] != "https://github.com/P-H-C/phc-winner-argon2.git"):
+        raise ValueError("unexpected AWS-LC sources")
+    return {
+        "version": archive[1],
+        "source": source,
+        "aws": source_pin("aws/aws-lc", versions["awslc"]["commit"])[0],
+        "argon2": source_pin("P-H-C/phc-winner-argon2", versions["argon2"]["commit"])[0],
+    }
+
+
 def source_inputs(spec: dict, rev: str, catalog: dict) -> dict:
     repo = spec["repo"]
     source, root = source_pin(repo, rev)
@@ -236,6 +270,13 @@ def source_inputs(spec: dict, rev: str, catalog: dict) -> dict:
         sdk_commit = (root / "scripts/BLOOD_SHA").read_text().strip()
         workspace = (root / "workspace.blood").read_text()
         version = re.search(r'^\s*toolchain: "(\d+\.\d+\.\d+)"', workspace, re.M)
+    elif repo == "anomalyco/switchblade":
+        script = (root / "scripts/toolchain.sh").read_text()
+        version = re.search(r'^BLOOD_TAG="(\d+\.\d+\.\d+)"', script, re.M)
+        sdk = re.search(r'^BLOOD_COMMIT="([a-f0-9]{40})"', script, re.M)
+        if not sdk:
+            raise ValueError("missing Switchblade Blood commit")
+        sdk_commit = sdk[1]
     elif repo == "anomalyco/hex":
         script = (root / "scripts/install-toolchain.sh").read_text()
         version = re.search(r'^BLOOD_VER="(\d+\.\d+\.\d+)"', script, re.M)
@@ -256,13 +297,18 @@ def source_inputs(spec: dict, rev: str, catalog: dict) -> dict:
         result["sdk"] = source_pin("anomalyco/blood", sdk_commit)[0]
     elif compiler_commit != sdk_commit:
         raise ValueError(f"{repo}: SDK does not match the Blood compiler tag")
+    if repo == "anomalyco/switchblade":
+        check_switchblade_lock(root, compiler_commit, version[1])
     release = fetch_json(f"{GH_API}/repos/anomalyco/blood/releases/tags/{tag}")
     if release["tag_name"] != tag or release["prerelease"] or release["draft"]:
         raise ValueError(f"{repo}: invalid compiler release")
+    compiler, sdk_root = source_pin("anomalyco/blood", compiler_commit)
     result["compiler"] = {
-        "source": source_pin("anomalyco/blood", compiler_commit)[0],
+        "source": compiler,
         **compiler_artifacts(release, compiler_targets(spec, catalog)),
     }
+    if repo == "anomalyco/switchblade":
+        result["awslc"] = awslc_inputs(sdk_root)
     return result
 
 
@@ -382,6 +428,11 @@ def validate(catalog: dict, lock: dict) -> None:
             validate_source(item["source"])
         if name in ("blood-hex", "bloodshot"):
             validate_compiler(item["compiler"], compiler_targets(spec, catalog))
+        if name == "switchblade" and stable_key(item["version"]) >= (0, 1, 24):
+            validate_compiler(item["compiler"], compiler_targets(spec, catalog))
+            checked_version(item["awslc"]["version"])
+            for key in ("source", "aws", "argon2"):
+                validate_source(item["awslc"][key])
         if name == "blood-hex":
             validate_source(item["sdk"])
             validate_source(item["transcribe"])

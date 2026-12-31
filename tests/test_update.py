@@ -206,6 +206,64 @@ class UpdateTest(unittest.TestCase):
                     self.assertRaisesRegex(ValueError, "SDK does not match"):
                 update.source_inputs(catalog["bloodshot"], "c" * 40, catalog)
 
+    def test_switchblade_pins_linux_compiler_and_native_sources(self):
+        catalog = json.loads((update.ROOT / "catalog.json").read_text())
+        compiler, driver, aws, argon = (c * 40 for c in "abcd")
+        release = {"tag_name": "v0.0.28", "prerelease": False, "draft": False}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "scripts").mkdir()
+            (root / "scripts/toolchain.sh").write_text(f'BLOOD_TAG="0.0.28"\nBLOOD_COMMIT="{compiler}"\n')
+            lock = "\n".join(
+                f'LockedDep {{ name: "{name}" url: "https://github.com/anomalyco/blood.git" '
+                f'ref: "refs/tags/v0.0.28" commit: "{compiler}" path: "pkg/{name.replace(".", "/")}" }}'
+                for name in ("crypto", "crypto.awslc")
+            )
+            (root / "package.lock").write_text(lock)
+            sdk = root / "pkg/crypto/awslc"
+            sdk.mkdir(parents=True)
+            (sdk / "package.blood").write_text('url: "https://anoma.ly/release/awslc-5.19.0-1-linux-x64.tar.gz"')
+            (root / "versions.json").write_text(json.dumps({
+                "version": "5.19.0-1",
+                "awslc": {"repo": "https://github.com/aws/aws-lc.git", "commit": aws},
+                "argon2": {"repo": "https://github.com/P-H-C/phc-winner-argon2.git", "commit": argon},
+            }))
+
+            def pin(repo, rev):
+                return {"repo": repo, "rev": rev}, root
+
+            with patch.object(update, "source_pin", side_effect=pin), \
+                    patch.object(update, "tag_commit", side_effect=[compiler, driver]) as tag, \
+                    patch.object(update, "fetch_json", return_value=release), \
+                    patch.object(update, "compiler_artifacts", return_value={}) as artifacts:
+                result = update.source_inputs(catalog["switchblade"], "e" * 40, catalog)
+            artifacts.assert_called_once_with(release, {"x86_64-linux": catalog["blood"]["systems"]["x86_64-linux"]})
+            tag.assert_called_with("anomalyco/awslc", "v5.19.0-1")
+            self.assertEqual(result["compiler"]["source"]["rev"], compiler)
+            self.assertEqual(result["awslc"]["source"]["rev"], driver)
+            self.assertEqual(result["awslc"]["aws"], {"repo": "aws/aws-lc", "rev": aws})
+            self.assertEqual(result["awslc"]["argon2"], {"repo": "P-H-C/phc-winner-argon2", "rev": argon})
+
+            for changed in ("", lock + "\nLockedDep {}", lock.replace("anomalyco", "other"),
+                            lock.replace("pkg/crypto/awslc", "pkg/other"), lock.replace(compiler, "b" * 40, 1)):
+                (root / "package.lock").write_text(changed)
+                with self.subTest(lock=changed), self.assertRaisesRegex(ValueError, "package.lock"):
+                    update.check_switchblade_lock(root, compiler, "0.0.28")
+
+    def test_switchblade_validates_pinned_dependencies(self):
+        catalog = json.loads((update.ROOT / "catalog.json").read_text())
+        lock = json.loads((update.ROOT / "pins.json").read_text())
+        item = lock["packages"]["switchblade"]
+        item["version"] = "0.1.24"
+        blood = lock["packages"]["blood"]
+        item["compiler"] = {**blood, "systems": {"x86_64-linux": blood["systems"]["x86_64-linux"]}}
+        item["awslc"] = dict.fromkeys(("source", "aws", "argon2"), blood["source"])
+        item["awslc"]["version"] = "5.19.0-1"
+        update.validate(catalog, lock)
+        item["awslc"]["argon2"] = {"rev": "main", "hash": update.sri("ab" * 32)}
+        with self.assertRaisesRegex(ValueError, "invalid source pin"):
+            update.validate(catalog, lock)
+
     def test_hex_matches_only_a_unique_blood_publication(self):
         spec = {"repo": "anomalyco/hex", "branch": "blood"}
         published = "2026-01-01T10:15:00Z"
