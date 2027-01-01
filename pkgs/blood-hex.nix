@@ -63,6 +63,7 @@ in
   entry = "hex_cmd.main";
   nativeBuildInputs = [ pkgs.pkg-config ];
   buildInputs = with pkgs; [
+    transcribe
     stdenv.cc.cc.lib
     libxcb
     wayland
@@ -73,9 +74,8 @@ in
     harfbuzz
   ];
   postPatch = ''
-    mkdir -p pkg libs/hex_host/vendor/transcribe
+    mkdir -p pkg
     cp -R ${sdk}/pkg/{abi,color,gpu,motion,objc,ui,bsqlite,verify,image} pkg/
-    cp -R ${transcribe}/{include,lib} libs/hex_host/vendor/transcribe/
   '';
   preBuild = ''
     export NIX_CFLAGS_COMPILE="$NIX_CFLAGS_COMPILE $(pkg-config --cflags freetype2 harfbuzz)"
@@ -83,7 +83,11 @@ in
     blood --db "$TMPDIR/db" load --stage-only .
   '';
   postBuild = ''
-    blood --db "$TMPDIR/db" build hex_dsp.c --emit cdylib -o "$TMPDIR/libhex_dsp.so"
+    dsp=hex.dsp.c
+    if [ -f libs/hex_dsp/package.blood ]; then
+      dsp=hex_dsp.c
+    fi
+    blood --db "$TMPDIR/db" build "$dsp" --emit cdylib -o "$TMPDIR/libhex_dsp.so"
   '';
   postInstall = ''
     install -Dm755 "$TMPDIR/libhex_dsp.so" -t "$out/lib"
