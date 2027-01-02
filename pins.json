@@ -56,22 +56,22 @@
         "hash": "sha256-mNEDNGkjpdnr6GSf2+1aE/WUVuHYuYtnAm8KtZ4uTrk=",
         "rev": "c28f09053cb2fdabfd3bd6ee6aa8222ad3614309"
       },
-      "sequence": 44,
+      "sequence": 45,
       "source": {
-        "hash": "sha256-ZJOMoFTRAKU0NRPZYBgRWZTpxyBXHANNFCh8tlelhq8=",
-        "rev": "fbb09fd9dfa995590815c265a2477e9cc39866ee"
+        "hash": "sha256-kT5tWUfR06+vBb0rMsfBhKcZ+ZI/sFevyZIaum+zp0I=",
+        "rev": "47a06fa6c42874e68e044fc0fa14aacce4c092a0"
       },
       "systems": {
         "aarch64-darwin": {
-          "hash": "sha256-FAfbr2yEf/CiAJHPvP1TcEl0dMoIaYqQnxI6b86yA88=",
-          "url": "https://anoma.ly/release/hex/files/1407dbaf6c847ff0a20091cfbcfd5370497474ca08698a909f123a6fceb203cf/Hex.zip"
+          "hash": "sha256-3wZcQONteWHNe0vHXvUMuawzUkYu955TvNWsFj9YT9w=",
+          "url": "https://anoma.ly/release/hex/files/df065c40e36d7961cd7b4bc75ef50cb9ac3352462ef79e53bcd5ac163f584fdc/Hex.zip"
         }
       },
       "transcribe": {
         "hash": "sha256-ahUtERsA26QyR2MBcxlU5XB2GQI4Bk7/+HAnLqkwCMk=",
         "rev": "7e3eca579c05792b37a693c322866ef3a4f097a3"
       },
-      "version": "4.0.0-beta.44"
+      "version": "4.0.0-beta.45"
     },
     "bloodshot": {
       "compiler": {
@@ -98,14 +98,14 @@
       "version": "0.1.2"
     },
     "spaceman": {
-      "sequence": 6,
+      "sequence": 7,
       "systems": {
         "aarch64-darwin": {
-          "hash": "sha256-GJYgHwFlMP49yeN/pd2LoRAVof+rCjvi7m3lHFV/AAo=",
-          "url": "https://anoma.ly/release/spaceman/files/1896201f016530fe3dc9e37fa5dd8ba11015a1ffab0a3be2ee6de51c557f000a/Spaceman.zip"
+          "hash": "sha256-/bWp7cgkBEx8TxhcjA639MlZ7ynVuxE98kQZRFONRo8=",
+          "url": "https://anoma.ly/release/spaceman/files/fdb5a9edc824044c7c4f185c8c0eb7f4c959ef29d5bb113df2441944538d468f/Spaceman.zip"
         }
       },
-      "version": "0.4.0-beta.6"
+      "version": "0.4.0-beta.7"
     },
     "switchblade": {
       "awslc": {
@@ -140,18 +140,18 @@
         },
         "version": "0.0.28"
       },
-      "sequence": 105,
+      "sequence": 117,
       "source": {
-        "hash": "sha256-W2kQz5CtNmUYLhKGXuwbj9raKh6kvPgH2qo8H7zX+V8=",
-        "rev": "4b277373b29d2409b2cc165754b89a3468c66e5b"
+        "hash": "sha256-cYc7aC4i2sujotwQqas9tX4BfYhCvIoT6jSyeovIxRg=",
+        "rev": "fb297d6c2e9b769b35e55880baba3ded6d2b6f18"
       },
       "systems": {
         "aarch64-darwin": {
-          "hash": "sha256-uSv8OShemr/zca8pnLHk1fdqyjcqLhVNcMct620jpaQ=",
-          "url": "https://anoma.ly/release/switchblade/files/b92bfc39285e9abff371af299cb1e4d5f76aca372a2e154d70c72deb6d23a5a4/Switchblade-0.1.40-macos-arm64.zip"
+          "hash": "sha256-YkNHDQR3xrbSb5UbQKXFudjSJ4RPACz03Vda7XTblZE=",
+          "url": "https://anoma.ly/release/switchblade/files/6243470d0477c6b6d26f951b40a5c5b9d8d227844f002cf4dd575aed74db9591/Switchblade-0.1.44-macos-arm64.zip"
         }
       },
-      "version": "0.1.40"
+      "version": "0.1.44"
     }
   },
   "schema": 2
